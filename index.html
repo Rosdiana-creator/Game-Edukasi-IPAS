@@ -1,0 +1,2148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jelajah Energi - Gim Edukasi IPAS Kelas 10 (Fase E)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #0b132b;
+      --bg-surface: #1c2541;
+      --bg-card: #253256;
+      --accent-amber: #ffb703;
+      --accent-emerald: #10b981;
+      --accent-cyan: #06b6d4;
+      --accent-rose: #f43f5e;
+      --text-light: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top right, #1e3a8a 0%, #0b132b 55%, #060918 100%);
+      color: var(--text-light);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: 0.02em;
+    }
+
+    /* 16:9 Adaptive Container for Interactive Whiteboard & Desktop, Fluid on Mobile */
+    .app-shell {
+      width: 100%;
+      max-width: 1440px;
+      min-height: 100vh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    @media (min-width: 1024px) {
+      .app-shell {
+        min-height: 100vh;
+        padding: 0.75rem 1.25rem;
+      }
+      .game-frame {
+        border-radius: 1.75rem;
+        border: 2px solid rgba(56, 189, 248, 0.25);
+        box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        background: rgba(15, 23, 42, 0.88);
+        backdrop-filter: blur(14px);
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+    }
+
+    @media (max-width: 1023px) {
+      .game-frame {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: rgba(15, 23, 42, 0.92);
+      }
+    }
+
+    /* Tactile 3D Arcade Buttons */
+    .btn-3d {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-3d:active {
+      transform: translateY(4px) scale(0.98);
+    }
+    .btn-amber {
+      background: linear-gradient(180deg, #ffd166 0%, #f59e0b 100%);
+      color: #1e1b4b;
+      box-shadow: 0 6px 0 #b45309, 0 10px 20px rgba(245, 158, 11, 0.35);
+    }
+    .btn-amber:active {
+      box-shadow: 0 2px 0 #b45309;
+    }
+    .btn-emerald {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 0 #065f46, 0 10px 20px rgba(16, 185, 129, 0.35);
+    }
+    .btn-emerald:active {
+      box-shadow: 0 2px 0 #065f46;
+    }
+    .btn-cyan {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 0 #075985, 0 10px 20px rgba(2, 132, 199, 0.35);
+    }
+    .btn-cyan:active {
+      box-shadow: 0 2px 0 #075985;
+    }
+
+    /* Draggable & Tap-Selectable Items */
+    .drag-token {
+      touch-action: none;
+      cursor: grab;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .drag-token:hover {
+      transform: translateY(-3px);
+    }
+    .drag-token.selected-token {
+      border-color: #fbbf24 !important;
+      box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.45), 0 12px 24px rgba(0,0,0,0.4);
+      transform: scale(1.04);
+    }
+    .drag-token.dragging-active {
+      opacity: 0.45;
+      transform: scale(0.95);
+    }
+
+    .drop-zone {
+      transition: all 0.22s ease;
+    }
+    .drop-zone.highlight-zone {
+      border-color: #38bdf8 !important;
+      background-color: rgba(56, 189, 248, 0.16) !important;
+      transform: scale(1.02);
+      box-shadow: 0 0 25px rgba(56, 189, 248, 0.35);
+    }
+    .drop-zone.matched-zone {
+      border-color: #10b981 !important;
+      background-color: rgba(16, 185, 129, 0.18) !important;
+    }
+
+    /* Animations */
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+    .animate-shake {
+      animation: shakeError 0.45s ease-in-out;
+    }
+
+    @keyframes popSuccess {
+      0% { transform: scale(0.85); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop {
+      animation: popSuccess 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    @keyframes pulsePin {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.75); }
+      50% { transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 0 0 12px rgba(251, 191, 36, 0); }
+    }
+    .map-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      animation: pulsePin 2.6s infinite;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 15;
+    }
+    .map-pin:hover {
+      animation: none;
+      transform: translate(-50%, -50%) scale(1.16);
+      z-index: 25;
+    }
+
+    /* 3D Flip Card for Materi */
+    .flip-card {
+      perspective: 1000px;
+      cursor: pointer;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-front, .flip-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.25rem;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Floating Ghost for Touch Drag */
+    #drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%) scale(1.08);
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.6);
+      display: none;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.4);
+      border-radius: 999px;
+    }
+
+    /* Print Styles for Mini Certificate */
+    @media print {
+      body * { visibility: hidden; }
+      #printable-certificate, #printable-certificate * { visibility: visible; }
+      #printable-certificate {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        color: #0f172a !important;
+        border: 4px solid #0284c7 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Floating Ghost Element for Smooth Touch & Mouse Dragging -->
+  <div id="drag-ghost" class="px-5 py-3 rounded-2xl bg-amber-400 text-slate-950 font-extrabold text-lg border-2 border-white flex items-center gap-2"></div>
+
+  <!-- Toast Notification / Feedback Banner -->
+  <div id="toast-banner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-6 py-3.5 rounded-2xl shadow-2xl border-2 font-bold text-base md:text-lg flex items-center gap-3 transition-all duration-300 max-w-xl w-[92%]">
+    <span id="toast-icon" class="text-2xl">⚡</span>
+    <span id="toast-text" class="leading-snug">Pesan umpan balik</span>
+  </div>
+
+  <div class="app-shell">
+    <div class="game-frame">
+      
+      <!-- TOP GLOBAL HEADER / HUD -->
+      <header id="global-header" class="hidden bg-slate-900/95 border-b border-slate-700/80 px-4 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3 z-30">
+        <!-- Brand & Back to Menu -->
+        <div class="flex items-center gap-3">
+          <button onclick="navigateTo('menu')" class="btn-3d bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-400 px-3.5 py-2 rounded-xl font-bold flex items-center gap-2 text-sm md:text-base" title="Kembali ke Menu Utama">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            <span class="hidden sm:inline">Menu Utama</span>
+          </button>
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-slate-950 font-black text-xl shadow-md">
+              ⚡
+            </div>
+            <div>
+              <div class="font-display text-base md:text-lg font-bold text-white leading-none">JELAJAH ENERGI</div>
+              <div class="text-xs text-cyan-300 font-semibold">IPAS Kelas 10 • Fase E</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Identity & Live Score HUD -->
+        <div class="flex items-center gap-2 md:gap-4 flex-wrap">
+          <div class="bg-slate-800/90 border border-slate-700 px-3.5 py-1.5 rounded-xl flex items-center gap-2">
+            <span class="text-cyan-400 text-lg">🎓</span>
+            <div class="leading-tight">
+              <div id="hud-player-name" class="font-bold text-xs md:text-sm text-white">Siswa</div>
+              <div id="hud-player-class" class="text-[11px] text-slate-400">Kelas X</div>
+            </div>
+          </div>
+
+          <div class="bg-amber-500/15 border border-amber-400/50 px-3.5 py-1.5 rounded-xl flex items-center gap-2">
+            <span class="text-amber-400 text-lg">🏆</span>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Total Skor</div>
+              <div id="hud-total-score" class="font-display text-base md:text-lg font-bold text-amber-400 leading-none">0</div>
+            </div>
+          </div>
+
+          <div class="bg-emerald-500/15 border border-emerald-400/50 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+            <span class="text-yellow-400 text-lg">⭐</span>
+            <span id="hud-stars-count" class="font-display font-bold text-emerald-300 text-base">0/15</span>
+          </div>
+
+          <!-- Fullscreen & Audio Controls -->
+          <button onclick="toggleFullscreen()" class="btn-3d bg-slate-800 hover:bg-slate-700 border border-slate-600 p-2.5 rounded-xl text-cyan-300" title="Layar Penuh (Papan Interaktif)">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+          </button>
+
+          <button id="btn-audio-toggle" onclick="toggleAudio()" class="btn-3d bg-slate-800 hover:bg-slate-700 border border-slate-600 p-2.5 rounded-xl text-amber-400" title="Suara Efek Game">
+            <span id="audio-icon" class="text-lg leading-none">🔊</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT VIEWS -->
+      <main class="flex-1 overflow-y-auto relative">
+        
+        <!-- =========================================================
+             VIEW 1: LOGIN / IDENTITAS SISWA
+             ========================================================= -->
+        <section id="view-login" class="min-h-full flex items-center justify-center p-4 md:p-8">
+          <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-6 bg-slate-900/90 border-2 border-cyan-500/30 rounded-3xl p-6 md:p-10 shadow-2xl">
+            
+            <!-- Left Visual Hero -->
+            <div class="lg:col-span-5 flex flex-col justify-between bg-gradient-to-br from-blue-900/80 via-indigo-900/80 to-slate-900 rounded-2xl p-6 border border-cyan-400/20 text-center lg:text-left">
+              <div>
+                <div class="inline-flex items-center gap-2 bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 px-3 py-1 rounded-full text-xs font-bold mb-4">
+                  <span>⚡ IPAS KELAS 10 • FASE E</span>
+                </div>
+                <h1 class="font-display text-3xl md:text-4xl font-bold text-white leading-tight mb-3">
+                  JELAJAH <span class="text-amber-400">ENERGI</span>
+                </h1>
+                <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+                  Eksplorasi interaktif transformasi energi, sumber energi terbarukan Kepulauan Selayar, dan aksi nyata hemat energi!
+                </p>
+              </div>
+
+              <!-- Custom SVG Energy Illustration -->
+              <div class="my-6 flex justify-center animate-float">
+                <svg class="w-44 h-44" viewBox="0 0 200 200" fill="none">
+                  <circle cx="100" cy="100" r="82" fill="url(#glowGrad)" opacity="0.25"/>
+                  <circle cx="100" cy="100" r="64" stroke="#38bdf8" stroke-width="3" stroke-dasharray="10 6"/>
+                  <!-- Sun / Solar -->
+                  <circle cx="100" cy="65" r="22" fill="#fbbf24"/>
+                  <path d="M100 32V22M100 108V98M67 65H57M143 65H133M77 42L70 35M123 42L130 35" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+                  <!-- Wind Turbine -->
+                  <path d="M68 158V112" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M68 112L52 96M68 112L86 102M68 112L66 132" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                  <!-- Lightning Bolt -->
+                  <path d="M132 95L114 125H129L122 155L146 120H130L132 95Z" fill="#10b981" stroke="#ecfdf5" stroke-width="2"/>
+                  <!-- Ocean Wave (Selayar Maritime Context) -->
+                  <path d="M40 164C55 156 70 172 85 164C100 156 115 172 130 164C145 156 155 168 162 164" stroke="#06b6d4" stroke-width="5" stroke-linecap="round"/>
+                  <defs>
+                    <radialGradient id="glowGrad" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(100 100) scale(85)">
+                      <stop stop-color="#38bdf8"/>
+                      <stop offset="1" stop-color="#0f172a" stop-opacity="0"/>
+                    </radialGradient>
+                  </defs>
+                </svg>
+              </div>
+
+              <div class="bg-slate-950/60 rounded-xl p-3 border border-slate-700/80 text-xs text-slate-300">
+                <div class="font-bold text-amber-400">Pengembang Media:</div>
+                <div>Rosdiana, S.Pd. — Guru SMKN 2 Kepulauan Selayar</div>
+              </div>
+            </div>
+
+            <!-- Right Login Form -->
+            <div class="lg:col-span-7 flex flex-col justify-center">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="font-display text-2xl md:text-3xl font-bold text-white">Identitas Penjelajah</h2>
+                <button onclick="toggleAudio()" class="bg-slate-800 border border-slate-600 px-3 py-1.5 rounded-xl text-sm font-bold text-amber-400">
+                  <span id="login-audio-label">🔊 Audio Aktif</span>
+                </button>
+              </div>
+              <p class="text-slate-300 text-sm md:text-base mb-6">
+                Masukkan nama lengkap dan kelasmu sebelum memulai petualangan belajar di layar interaktif.
+              </p>
+
+              <form id="login-form" onsubmit="handleLogin(event)" class="space-y-5">
+                <div>
+                  <label for="input-name" class="block text-sm font-bold text-cyan-300 uppercase tracking-wider mb-2">
+                    Nama Lengkap Siswa
+                  </label>
+                  <input id="input-name" type="text" required placeholder="Contoh: Andi Muhammad Farhan"
+                    class="w-full px-5 py-4 rounded-2xl bg-slate-800/90 border-2 border-slate-600 focus:border-amber-400 focus:outline-none text-white text-lg font-semibold placeholder-slate-500 transition" />
+                </div>
+
+                <div>
+                  <label for="input-class" class="block text-sm font-bold text-cyan-300 uppercase tracking-wider mb-2">
+                    Kelas / No. Absen
+                  </label>
+                  <input id="input-class" type="text" required placeholder="Contoh: X TKJ 1 / Absen 12"
+                    class="w-full px-5 py-4 rounded-2xl bg-slate-800/90 border-2 border-slate-600 focus:border-amber-400 focus:outline-none text-white text-lg font-semibold placeholder-slate-500 transition" />
+                </div>
+
+                <!-- Quick Demo Fill for Classroom Whiteboard Testing -->
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <span class="text-xs text-slate-400 font-semibold">Isi Cepat (Demo Kelas):</span>
+                  <button type="button" onclick="quickFillLogin('Nurul Hikmah', 'X MPLB / 08')" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 px-3 py-1.5 rounded-lg font-semibold">
+                    Nurul Hikmah (X MPLB)
+                  </button>
+                  <button type="button" onclick="quickFillLogin('Muh. Reza Pratama', 'X TKR / 15')" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 px-3 py-1.5 rounded-lg font-semibold">
+                    Muh. Reza (X TKR)
+                  </button>
+                </div>
+
+                <button type="submit" class="w-full btn-3d btn-amber py-4 md:py-5 rounded-2xl font-display text-xl md:text-2xl font-bold tracking-wide flex items-center justify-center gap-3 mt-4">
+                  <span>🚀 MASUK KE GAME</span>
+                </button>
+              </form>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 2: DASHBOARD MENU UTAMA
+             ========================================================= -->
+        <section id="view-menu" class="hidden p-4 md:p-8 max-w-7xl mx-auto">
+          <!-- Welcome Banner -->
+          <div class="bg-gradient-to-r from-blue-900/90 via-indigo-900/90 to-slate-800/90 border-2 border-cyan-400/30 rounded-3xl p-5 md:p-6 mb-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
+            <div>
+              <div class="inline-flex items-center gap-2 bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 px-3 py-1 rounded-full text-xs font-bold mb-2">
+                <span>🟢 PETA PETUALANGAN ENERGI TERBARUKAN • 6 POS</span>
+              </div>
+              <h1 class="font-display text-2xl md:text-4xl font-bold text-white">
+                Selamat Datang, <span id="menu-welcome-name" class="text-amber-400">Siswa</span>!
+              </h1>
+              <p class="text-slate-300 text-sm md:text-base mt-1">
+                Ketuk salah satu dari <strong>6 Titik Pemberhentian Pos</strong> pada peta petualangan di bawah ini untuk memulai misi!
+              </p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+              <button onclick="navigateTo('game')" class="btn-3d btn-emerald px-6 py-4 rounded-2xl font-display text-lg md:text-xl font-bold flex items-center justify-center gap-2 whitespace-nowrap">
+                <span>🎮 MULAI BERMAIN</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE 6-STOP ADVENTURE MAP (MATCHING BG JELAJAH ENERGI) -->
+          <div class="relative w-full aspect-[16/9] min-h-[340px] max-h-[540px] rounded-3xl overflow-hidden border-2 border-cyan-400/50 shadow-2xl mb-6 bg-sky-900 select-none">
+            <!-- Background Landscape Image with Illustrated Renewable Energy SVG Fallback -->
+            <img src="BG Jelajah Energi.jpeg"
+                 alt="Peta Petualangan Jelajah Energi"
+                 onerror="this.style.display='none'; document.getElementById('map-svg-fallback').classList.remove('hidden');"
+                 class="absolute inset-0 w-full h-full object-cover object-center" />
+
+            <!-- Rich Illustrated Vector Landscape (Matches BG Jelajah Energi composition if local JPEG isn't adjacent) -->
+            <svg id="map-svg-fallback" class="hidden absolute inset-0 w-full h-full" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#38bdf8"/>
+                  <stop offset="55%" stop-color="#bae6fd"/>
+                  <stop offset="100%" stop-color="#fef9c3"/>
+                </linearGradient>
+                <linearGradient id="hillLeft" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#4ade80"/>
+                  <stop offset="100%" stop-color="#15803d"/>
+                </linearGradient>
+                <linearGradient id="hillRight" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#86efac"/>
+                  <stop offset="100%" stop-color="#166534"/>
+                </linearGradient>
+              </defs>
+              <!-- Sky & Sun -->
+              <rect width="1600" height="900" fill="url(#skyGrad)"/>
+              <circle cx="380" cy="110" r="95" fill="#fef08a" opacity="0.75"/>
+              <!-- Distant Mountains & City -->
+              <polygon points="950,420 1280,140 1600,360 1600,500 950,500" fill="#64748b" opacity="0.55"/>
+              <polygon points="1280,140 1200,225 1265,215 1300,245 1365,210" fill="#f8fafc" opacity="0.8"/>
+              <!-- Rolling Hills -->
+              <path d="M0,450 Q450,360 950,460 T1600,410 L1600,900 L0,900 Z" fill="url(#hillRight)"/>
+              <!-- River & Hydro Dam (Right) -->
+              <path d="M1280,440 Q1180,560 1050,640 T720,900 L960,900 Q1160,720 1380,600 L1600,520 L1600,430 Z" fill="#0ea5e9"/>
+              <rect x="1260" y="385" width="210" height="85" rx="8" fill="#cbd5e1" stroke="#475569" stroke-width="4"/>
+              <path d="M1290,415 V468 M1330,415 V468 M1370,415 V468 M1410,415 V468" stroke="#38bdf8" stroke-width="14" stroke-linecap="round"/>
+              <!-- Wind Turbines on Hill -->
+              <g stroke="#f8fafc" stroke-width="6" stroke-linecap="round">
+                <line x1="1040" y1="420" x2="1040" y2="300"/><path d="M1040,300 L1010,275 M1040,300 L1075,285 M1040,300 L1035,335"/>
+                <line x1="1140" y1="400" x2="1140" y2="260"/><path d="M1140,260 L1105,230 M1140,260 L1180,245 M1140,260 L1135,300"/>
+                <line x1="1230" y1="390" x2="1230" y2="245"/><path d="M1230,245 L1195,215 M1230,245 L1270,230 M1230,245 L1225,285"/>
+              </g>
+              <!-- Solar Panel Arrays -->
+              <g fill="#1e3a8a" stroke="#93c5fd" stroke-width="3">
+                <polygon points="620,540 730,520 755,565 645,585"/>
+                <polygon points="750,530 860,510 885,555 775,575"/>
+                <polygon points="1220,660 1350,635 1380,695 1250,720"/>
+                <polygon points="1370,640 1500,615 1530,675 1400,700"/>
+              </g>
+              <!-- Foreground Trail & Meadow (Left to Bottom Right) -->
+              <path d="M0,430 Q360,470 560,640 T1240,900 L0,900 Z" fill="url(#hillLeft)"/>
+              <path d="M120,465 Q380,530 430,660 T940,860 L1160,900 Q720,760 560,640 T180,450 Z" fill="#d97706" opacity="0.85"/>
+            </svg>
+
+            <!-- Soft Vignette Overlay for High Contrast Readability -->
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-900/15 to-slate-950/45 pointer-events-none"></div>
+
+            <!-- Dashed SVG Adventure Trail Connecting the 6 Stops -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none z-10" viewBox="0 0 1000 562" preserveAspectRatio="none">
+              <path d="M 155,365 Q 265,310 355,345 T 525,295 T 705,235 T 855,255 T 785,435"
+                    fill="none" stroke="#0f172a" stroke-width="10" stroke-linecap="round" stroke-dasharray="14 14" opacity="0.65"/>
+              <path d="M 155,365 Q 265,310 355,345 T 525,295 T 705,235 T 855,255 T 785,435"
+                    fill="none" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 14"/>
+            </svg>
+
+            <!-- Top Map Legend Badge -->
+            <div class="absolute top-3 left-3 md:top-4 md:left-5 z-20 bg-slate-950/85 backdrop-blur-md border border-amber-400/50 px-3.5 py-2 rounded-2xl flex items-center gap-2.5 shadow-lg">
+              <span class="text-xl">🗺️</span>
+              <div>
+                <div class="font-display text-xs md:text-sm font-bold text-amber-300 leading-tight">JALUR EKSPEDISI 6 POS ENERGI</div>
+                <div class="text-[11px] text-slate-300 hidden sm:block">Sentuh nomor Pos 1 s.d. 6 pada peta untuk masuk ke tantangan</div>
+              </div>
+            </div>
+
+            <!-- =====================================================
+                 6 TITIK PEMBERHENTIAN POS (INTERACTIVE MAP PINS)
+                 ===================================================== -->
+            <!-- TITIK 1: Jalur Awal Penjelajah (Pendahuluan & CP-TP) -->
+            <button onclick="navigateTo('intro')" style="left: 15.5%; top: 65%;"
+              class="map-pin group flex flex-col items-center focus:outline-none" title="Pos 1: Pendahuluan & CP-TP">
+              <div class="w-11 h-11 md:w-14 md:h-14 rounded-full bg-gradient-to-b from-cyan-400 to-blue-600 border-4 border-white text-white font-display font-extrabold text-base md:text-xl flex items-center justify-center shadow-xl">
+                1
+              </div>
+              <span class="mt-1.5 px-2.5 py-1 rounded-xl bg-slate-950/90 border border-cyan-400 text-white font-bold text-[11px] md:text-xs whitespace-nowrap shadow-lg">
+                🧭 Pos 1: Panduan & CP
+              </span>
+            </button>
+
+            <!-- TITIK 2: Kebun Panel Surya (Pos Materi "Kenali Energi") -->
+            <button onclick="navigateTo('materi')" style="left: 35.5%; top: 61%;"
+              class="map-pin group flex flex-col items-center focus:outline-none" title="Pos 2: Materi Kenali Energi">
+              <div class="w-11 h-11 md:w-14 md:h-14 rounded-full bg-gradient-to-b from-amber-300 to-orange-500 border-4 border-white text-slate-950 font-display font-extrabold text-base md:text-xl flex items-center justify-center shadow-xl">
+                2
+              </div>
+              <span class="mt-1.5 px-2.5 py-1 rounded-xl bg-slate-950/90 border border-amber-400 text-amber-200 font-bold text-[11px] md:text-xs whitespace-nowrap shadow-lg">
+                📚 Pos 2: Kenali Energi
+              </span>
+            </button>
+
+            <!-- TITIK 3: Gardu Transformasi Pusat (Misi Permainan "Ubah Energi") -->
+            <button onclick="navigateTo('game')" style="left: 52.5%; top: 52%;"
+              class="map-pin group flex flex-col items-center focus:outline-none" title="Pos 3: Misi Ubah Energi">
+              <div class="w-12 h-12 md:w-16 md:h-16 rounded-full bg-gradient-to-b from-emerald-400 to-green-600 border-4 border-white text-white font-display font-extrabold text-lg md:text-2xl flex items-center justify-center shadow-xl">
+                3
+              </div>
+              <span class="mt-1.5 px-3 py-1 rounded-xl bg-emerald-950/95 border-2 border-emerald-400 text-emerald-200 font-extrabold text-[11px] md:text-xs whitespace-nowrap shadow-lg">
+                ⚡ Pos 3: Misi Ubah Energi
+              </span>
+            </button>
+
+            <!-- TITIK 4: Bukit Turbin Angin / PLTB (Tantangan Hemat Energi) -->
+            <button onclick="navigateTo('saving')" style="left: 70.5%; top: 41%;"
+              class="map-pin group flex flex-col items-center focus:outline-none" title="Pos 4: Tantangan Hemat Energi">
+              <div class="w-11 h-11 md:w-14 md:h-14 rounded-full bg-gradient-to-b from-teal-300 to-teal-600 border-4 border-white text-slate-950 font-display font-extrabold text-base md:text-xl flex items-center justify-center shadow-xl">
+                4
+              </div>
+              <span class="mt-1.5 px-2.5 py-1 rounded-xl bg-slate-950/90 border border-teal-400 text-teal-200 font-bold text-[11px] md:text-xs whitespace-nowrap shadow-lg">
+                🌱 Pos 4: Hemat Energi
+              </span>
+            </button>
+
+            <!-- TITIK 5: Bendungan PLTA & Kota Hijau (Kuis Evaluasi & Papan Skor) -->
+            <button onclick="navigateTo('quiz')" style="left: 85.5%; top: 45%;"
+              class="map-pin group flex flex-col items-center focus:outline-none" title="Pos 5: Evaluasi & Papan Skor">
+              <div class="w-11 h-11 md:w-14 md:h-14 rounded-full bg-gradient-to-b from-purple-400 to-indigo-600 border-4 border-white text-white font-display font-extrabold text-base md:text-xl flex items-center justify-center shadow-xl">
+                5
+              </div>
+              <span class="mt-1.5 px-2.5 py-1 rounded-xl bg-slate-950/90 border border-purple-400 text-purple-200 font-bold text-[11px] md:text-xs whitespace-nowrap shadow-lg">
+                🏅 Pos 5: Evaluasi & Skor
+              </span>
+            </button>
+
+            <!-- TITIK 6: Stasiun Surya Pesisir (Halaman Penutup & Sertifikat) -->
+            <button onclick="navigateTo('closing')" style="left: 78.5%; top: 77%;"
+              class="map-pin group flex flex-col items-center focus:outline-none" title="Pos 6: Penutup & Sertifikat">
+              <div class="w-11 h-11 md:w-14 md:h-14 rounded-full bg-gradient-to-b from-rose-400 to-pink-600 border-4 border-white text-white font-display font-extrabold text-base md:text-xl flex items-center justify-center shadow-xl">
+                6
+              </div>
+              <span class="mt-1.5 px-2.5 py-1 rounded-xl bg-slate-950/90 border border-rose-400 text-rose-200 font-bold text-[11px] md:text-xs whitespace-nowrap shadow-lg">
+                🎓 Pos 6: Sertifikat Akhir
+              </span>
+            </button>
+          </div>
+
+          <!-- 6 Navigation Cards Grid (Quick Access Alternative) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            
+            <!-- Card 1: Pendahuluan & CP-TP -->
+            <div onclick="navigateTo('intro')" class="btn-3d bg-slate-800/90 hover:bg-slate-800 border-2 border-cyan-500/40 rounded-3xl p-6 flex flex-col justify-between group">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div class="w-14 h-14 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-3xl">
+                    🧭
+                  </div>
+                  <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300">Pos 1 • Panduan</span>
+                </div>
+                <h3 class="font-display text-xl md:text-2xl font-bold text-white group-hover:text-cyan-300 transition">Pendahuluan & CP-TP</h3>
+                <p class="text-slate-300 text-sm mt-2 leading-relaxed">
+                  Capaian Pembelajaran Fase E, Tujuan Pembelajaran, petunjuk interaksi layar sentuh, serta profil pengembang SMKN 2 Kepulauan Selayar.
+                </p>
+              </div>
+              <div class="mt-5 pt-3 border-t border-slate-700 flex items-center justify-between text-cyan-400 font-bold text-sm">
+                <span>Buka Panduan & CP</span>
+                <span>→</span>
+              </div>
+            </div>
+
+            <!-- Card 2: Pos Materi "Kenali Energi" -->
+            <div onclick="navigateTo('materi')" class="btn-3d bg-slate-800/90 hover:bg-slate-800 border-2 border-amber-500/40 rounded-3xl p-6 flex flex-col justify-between group">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div class="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-3xl">
+                    📚
+                  </div>
+                  <span id="badge-materi" class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-500/20 text-amber-300">Pos 2 • Kartu 3D</span>
+                </div>
+                <h3 class="font-display text-xl md:text-2xl font-bold text-white group-hover:text-amber-300 transition">Pos Materi "Kenali Energi"</h3>
+                <p class="text-slate-300 text-sm mt-2 leading-relaxed">
+                  Kartu balik interaktif bentuk energi, Hukum Kekekalan Energi, serta potensi energi terbarukan di Kepulauan Selayar.
+                </p>
+              </div>
+              <div class="mt-5 pt-3 border-t border-slate-700 flex items-center justify-between text-amber-400 font-bold text-sm">
+                <span>Eksplorasi Kartu Materi</span>
+                <span>→</span>
+              </div>
+            </div>
+
+            <!-- Card 3: Misi Permainan "Ubah Energi" -->
+            <div onclick="navigateTo('game')" class="btn-3d bg-slate-800/90 hover:bg-slate-800 border-2 border-emerald-500/50 rounded-3xl p-6 flex flex-col justify-between group relative overflow-hidden">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-3xl">
+                    ⚡
+                  </div>
+                  <span id="badge-game" class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300">Pos 3 • 3 Level</span>
+                </div>
+                <h3 class="font-display text-xl md:text-2xl font-bold text-white group-hover:text-emerald-300 transition">Misi "Ubah Energi"</h3>
+                <p class="text-slate-300 text-sm mt-2 leading-relaxed">
+                  Tantangan kinestetik 3 Level (8 Ronde): Seret & pasangkan sumber energi, susun rantai transformasi, dan pilah energi terbarukan!
+                </p>
+              </div>
+              <div class="mt-5 pt-3 border-t border-slate-700 flex items-center justify-between text-emerald-400 font-bold text-sm">
+                <span id="status-game-text">Mainkan 3 Level</span>
+                <span>→</span>
+              </div>
+            </div>
+
+            <!-- Card 4: Tantangan Hemat Energi -->
+            <div onclick="navigateTo('saving')" class="btn-3d bg-slate-800/90 hover:bg-slate-800 border-2 border-teal-500/40 rounded-3xl p-6 flex flex-col justify-between group">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div class="w-14 h-14 rounded-2xl bg-teal-500/20 border border-teal-400/40 flex items-center justify-center text-3xl">
+                    🌱
+                  </div>
+                  <span id="badge-saving" class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-teal-500/20 text-teal-300">Pos 4 • Simulasi</span>
+                </div>
+                <h3 class="font-display text-xl md:text-2xl font-bold text-white group-hover:text-teal-300 transition">Tantangan Hemat Energi</h3>
+                <p class="text-slate-300 text-sm mt-2 leading-relaxed">
+                  Simulasi audit energi ruang kelas & bengkel SMK! Terapkan solusi hemat energi untuk menurunkan meteran daya ke zona hijau.
+                </p>
+              </div>
+              <div class="mt-5 pt-3 border-t border-slate-700 flex items-center justify-between text-teal-400 font-bold text-sm">
+                <span id="status-saving-text">Buka Simulasi Meteran</span>
+                <span>→</span>
+              </div>
+            </div>
+
+            <!-- Card 5: Kuis Evaluasi & Papan Skor -->
+            <div onclick="navigateTo('quiz')" class="btn-3d bg-slate-800/90 hover:bg-slate-800 border-2 border-purple-500/40 rounded-3xl p-6 flex flex-col justify-between group">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div class="w-14 h-14 rounded-2xl bg-purple-500/20 border border-purple-400/40 flex items-center justify-center text-3xl">
+                    🏅
+                  </div>
+                  <span id="badge-quiz" class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-purple-500/20 text-purple-300">Pos 5 • Evaluasi</span>
+                </div>
+                <h3 class="font-display text-xl md:text-2xl font-bold text-white group-hover:text-purple-300 transition">Evaluasi & Papan Skor</h3>
+                <p class="text-slate-300 text-sm mt-2 leading-relaxed">
+                  5 Tantangan evaluasi kinestetik (tanpa pilihan ganda A/B/C/D) dan peringkat perolehan skor tertinggi kelas.
+                </p>
+              </div>
+              <div class="mt-5 pt-3 border-t border-slate-700 flex items-center justify-between text-purple-400 font-bold text-sm">
+                <span id="status-quiz-text">Uji Kompetensi & Skor</span>
+                <span>→</span>
+              </div>
+            </div>
+
+            <!-- Card 6: Halaman Penutup & Instrumen -->
+            <div onclick="navigateTo('closing')" class="btn-3d bg-slate-800/90 hover:bg-slate-800 border-2 border-rose-500/40 rounded-3xl p-6 flex flex-col justify-between group">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div class="w-14 h-14 rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-3xl">
+                    🎓
+                  </div>
+                  <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-rose-500/20 text-rose-300">Pos 6 • Penutup</span>
+                </div>
+                <h3 class="font-display text-xl md:text-2xl font-bold text-white group-hover:text-rose-300 transition">Penutup & Instrumen</h3>
+                <p class="text-slate-300 text-sm mt-2 leading-relaxed">
+                  Ringkasan capaian belajar, sertifikat digital siap cetak, kisi-kisi Pretest-Posttest, dan Angket Respon Siswa.
+                </p>
+              </div>
+              <div class="mt-5 pt-3 border-t border-slate-700 flex items-center justify-between text-rose-400 font-bold text-sm">
+                <span>Lihat Sertifikat & Instrumen</span>
+                <span>→</span>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 3: PENDAHULUAN, CP-TP, PETUNJUK & PROFIL PENGEMBANG
+             ========================================================= -->
+        <section id="view-intro" class="hidden p-4 md:p-8 max-w-6xl mx-auto space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-widest text-cyan-400">POS 1 • MODUL INFORMASI</span>
+              <h2 class="font-display text-2xl md:text-3xl font-bold text-white">Pendahuluan, CP-TP & Cara Bermain</h2>
+            </div>
+            <button onclick="navigateTo('materi')" class="btn-3d btn-amber px-5 py-3 rounded-2xl font-bold text-sm md:text-base">
+              Lanjut ke Pos Materi →
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- CP & TP Box -->
+            <div class="lg:col-span-7 bg-slate-800/90 border border-cyan-500/30 rounded-3xl p-6 space-y-5">
+              <div>
+                <div class="inline-flex items-center gap-2 bg-cyan-500/20 text-cyan-300 px-3 py-1 rounded-xl text-xs font-extrabold mb-2">
+                  📘 CAPAIAN PEMBELAJARAN (CP) FASE E — IPAS
+                </div>
+                <p class="text-slate-200 text-sm md:text-base leading-relaxed bg-slate-900/70 p-4 rounded-2xl border border-slate-700">
+                  Pada akhir Fase E, peserta didik memahami aspek <strong>Energi dan Perubahannya</strong> mencakup dasar-dasar besaran dan pengukuran energi, berbagai bentuk energi, hukum kekekalan energi, transformasi energi dalam kehidupan sehari-hari dan bidang keahlian SMK, serta pemanfaatan sumber energi terbarukan secara berkelanjutan.
+                </p>
+              </div>
+
+              <div>
+                <div class="inline-flex items-center gap-2 bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-xl text-xs font-extrabold mb-2">
+                  🎯 TUJUAN PEMBELAJARAN (TP)
+                </div>
+                <ul class="space-y-2.5 text-sm md:text-base text-slate-200">
+                  <li class="flex items-start gap-3 bg-slate-900/60 p-3 rounded-xl border border-slate-700/70">
+                    <span class="text-emerald-400 font-bold">1.</span>
+                    <span>Mengidentifikasi berbagai bentuk energi (kinetik, potensial, listrik, kimia, kalor, cahaya) dan sumbernya dengan tepat.</span>
+                  </li>
+                  <li class="flex items-start gap-3 bg-slate-900/60 p-3 rounded-xl border border-slate-700/70">
+                    <span class="text-emerald-400 font-bold">2.</span>
+                    <span>Menganalisis rantai transformasi perubahan bentuk energi pada peralatan rumah tangga, teknologi SMK, dan pembangkit listrik.</span>
+                  </li>
+                  <li class="flex items-start gap-3 bg-slate-900/60 p-3 rounded-xl border border-slate-700/70">
+                    <span class="text-emerald-400 font-bold">3.</span>
+                    <span>Membedakan sumber energi terbarukan dan tak terbarukan serta menerapkan perilaku hemat energi dalam kehidupan sehari-hari.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Petunjuk Game & Profil Pengembang -->
+            <div class="lg:col-span-5 flex flex-col gap-6">
+              <!-- Petunjuk Permainan Kinestetik -->
+              <div class="bg-slate-800/90 border border-amber-500/30 rounded-3xl p-6">
+                <h3 class="font-display text-xl font-bold text-amber-400 mb-3 flex items-center gap-2">
+                  <span>🖐️</span> Petunjuk Bermain (Tanpa Pilihan Ganda)
+                </h3>
+                <p class="text-slate-200 text-sm md:text-base leading-relaxed mb-4">
+                  Seret kartu energi dengan jari atau tetikus lalu lepaskan ke kotak tujuan yang tepat. Di papan tulis interaktif atau HP, kamu juga bisa <strong>mengetuk kartu</strong> lalu <strong>mengetuk kotak target</strong> untuk memasangkannya!
+                </p>
+                <div class="grid grid-cols-2 gap-3 text-center">
+                  <div class="bg-slate-900/80 p-3 rounded-2xl border border-slate-700">
+                    <div class="text-2xl mb-1">👆➡️📦</div>
+                    <div class="text-xs font-bold text-cyan-300">Seret & Lepas (Drag)</div>
+                  </div>
+                  <div class="bg-slate-900/80 p-3 rounded-2xl border border-slate-700">
+                    <div class="text-2xl mb-1">👇 + 👇</div>
+                    <div class="text-xs font-bold text-amber-300">Ketuk Pilih & Pasang</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Profil Pengembang -->
+              <div class="bg-gradient-to-br from-slate-800 to-indigo-950 border border-indigo-400/30 rounded-3xl p-6 flex-1 flex flex-col justify-between">
+                <div>
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-300 mb-3">👩‍🏫 PROFIL PENGEMBANG</div>
+                  <div class="flex items-center gap-4">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-slate-950 font-display text-2xl font-extrabold shadow-lg shrink-0">
+                      RS
+                    </div>
+                    <div>
+                      <h4 class="font-display text-xl font-bold text-white">Rosdiana</h4>
+                      <p class="text-amber-300 font-semibold text-sm">Guru Mata Pelajaran IPAS</p>
+                      <p class="text-slate-300 text-xs mt-0.5">SMKN 2 Kepulauan Selayar, Sulawesi Selatan</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-700/80 text-xs text-slate-300 leading-relaxed">
+                  Dikembangkan sebagai media pembelajaran interaktif berdiferensiasi berbasis layar sentuh untuk meningkatkan literasi energi siswa SMK Fase E.
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 4: POS MATERI "KENALI ENERGI" (KARTU INTERAKTIF 3D)
+             ========================================================= -->
+        <section id="view-materi" class="hidden p-4 md:p-8 max-w-7xl mx-auto space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-widest text-amber-400">POS 2 • EKSPLORASI KONSEP</span>
+              <h2 class="font-display text-2xl md:text-3xl font-bold text-white">Pos Materi "Kenali Energi"</h2>
+              <p class="text-slate-300 text-sm">Ketuk setiap kartu di bawah untuk membalik dan mempelajari konsep inti sebelum bermain!</p>
+            </div>
+            <button onclick="navigateTo('game')" class="btn-3d btn-emerald px-6 py-3.5 rounded-2xl font-display font-bold text-base md:text-lg">
+              Siap Bermain! Misi Ubah Energi →
+            </button>
+          </div>
+
+          <!-- Filter Tabs Materi -->
+          <div class="flex flex-wrap gap-2">
+            <button onclick="filterMateri('bentuk')" id="tab-bentuk" class="materi-tab px-5 py-2.5 rounded-xl font-bold text-sm md:text-base bg-amber-400 text-slate-950">
+              ⚡ Bentuk-Bentuk Energi
+            </button>
+            <button onclick="filterMateri('hukum')" id="tab-hukum" class="materi-tab px-5 py-2.5 rounded-xl font-bold text-sm md:text-base bg-slate-800 text-slate-300 border border-slate-600">
+              🔄 Hukum Kekekalan & Transformasi
+            </button>
+            <button onclick="filterMateri('selayar')" id="tab-selayar" class="materi-tab px-5 py-2.5 rounded-xl font-bold text-sm md:text-base bg-slate-800 text-slate-300 border border-slate-600">
+              🌊 Energi Terbarukan & Potensi Selayar
+            </button>
+          </div>
+
+          <!-- Cards Grid Container -->
+          <div id="materi-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 5: MISI PERMAINAN "UBAH ENERGI" (3 LEVEL - 8 RONDE)
+             ========================================================= -->
+        <section id="view-game" class="hidden p-4 md:p-6 max-w-7xl mx-auto flex flex-col gap-4">
+          
+          <!-- Level Selector & Round Progress Bar -->
+          <div class="bg-slate-800/95 border border-slate-700 rounded-2xl p-4 flex flex-col lg:flex-row items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="selectGameLevel(1)" id="lvl-btn-1" class="px-4 py-2 rounded-xl font-bold text-sm bg-emerald-500 text-slate-950">
+                Level 1: Pasangan Energi
+              </button>
+              <button onclick="selectGameLevel(2)" id="lvl-btn-2" class="px-4 py-2 rounded-xl font-bold text-sm bg-slate-700 text-slate-200">
+                Level 2: Rantai Transformasi
+              </button>
+              <button onclick="selectGameLevel(3)" id="lvl-btn-3" class="px-4 py-2 rounded-xl font-bold text-sm bg-slate-700 text-slate-200">
+                Level 3: Terbarukan vs Fosil
+              </button>
+            </div>
+
+            <div class="flex items-center gap-4 w-full lg:w-auto">
+              <div class="flex-1 lg:w-56">
+                <div class="flex justify-between text-xs font-bold mb-1">
+                  <span id="round-label" class="text-cyan-300">Ronde 1 dari 8</span>
+                  <span id="round-percent" class="text-amber-400">12%</span>
+                </div>
+                <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-700">
+                  <div id="round-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-500" style="width: 12.5%"></div>
+                </div>
+              </div>
+              <div class="bg-slate-900 border border-slate-700 px-3.5 py-1.5 rounded-xl text-center">
+                <div class="text-[10px] text-slate-400 font-bold uppercase">Skor Misi</div>
+                <div id="mission-score-display" class="font-display font-bold text-amber-400 text-lg leading-none">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Challenge Arena -->
+          <div id="game-arena-box" class="bg-slate-900/90 border-2 border-cyan-500/30 rounded-3xl p-5 md:p-7 flex flex-col justify-between min-h-[460px]">
+            
+            <!-- Round Instruction Header -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+              <div>
+                <span id="round-badge" class="inline-block bg-cyan-500/20 text-cyan-300 text-xs font-extrabold px-3 py-1 rounded-full mb-1">
+                  LEVEL 1 • RONDE 1/8
+                </span>
+                <h3 id="round-title" class="font-display text-xl md:text-2xl font-bold text-white">
+                  Pasangkan Sumber dengan Bentuk Energi Utamanya!
+                </h3>
+                <p id="round-subtitle" class="text-slate-300 text-sm mt-0.5">
+                  Seret kartu di bagian bawah ke kotak kategori yang sesuai (atau ketuk kartu lalu ketuk kotaknya).
+                </p>
+              </div>
+              <div id="round-stars-preview" class="flex items-center gap-1 text-2xl">
+                <span>⭐</span><span>⭐</span><span>⭐</span>
+              </div>
+            </div>
+
+            <!-- Dynamic Drop Zones Area -->
+            <div id="arena-dropzones" class="my-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- Rendered dynamically -->
+            </div>
+
+            <!-- Draggable Tokens Pool -->
+            <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-3 flex items-center justify-between">
+                <span>🎴 KARTU ENERGI (SERET ATAU KETUK UNTUK MEMILIH):</span>
+                <span id="selected-hint" class="text-cyan-300 hidden">Kartu dipilih! Ketuk kotak tujuan di atas ↑</span>
+              </div>
+              <div id="arena-tokens" class="flex flex-wrap items-center justify-center gap-3 md:gap-4 min-h-[76px]">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+
+            <!-- Round Completion Footer -->
+            <div id="round-complete-bar" class="hidden mt-5 pt-4 border-t border-emerald-500/30 flex flex-col sm:flex-row items-center justify-between gap-4 bg-emerald-950/50 p-4 rounded-2xl animate-pop">
+              <div class="flex items-center gap-3">
+                <span class="text-3xl">🎉</span>
+                <div>
+                  <div class="font-display font-bold text-emerald-300 text-lg">Ronde Selesai! Hebat!</div>
+                  <div id="round-summary-text" class="text-xs md:text-sm text-slate-200">Semua pasangan energi berhasil ditempatkan dengan tepat.</div>
+                </div>
+              </div>
+              <button id="btn-next-round" onclick="nextRound()" class="btn-3d btn-emerald px-6 py-3 rounded-2xl font-display font-bold text-base md:text-lg whitespace-nowrap">
+                Ronde Berikutnya →
+              </button>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 6: TANTANGAN HEMAT ENERGI (SIMULASI METERAN DAYA)
+             ========================================================= -->
+        <section id="view-saving" class="hidden p-4 md:p-8 max-w-6xl mx-auto space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-widest text-teal-400">POS 4 • SIMULASI AUDIT ENERGI</span>
+              <h2 class="font-display text-2xl md:text-3xl font-bold text-white">Tantangan Hemat Energi SMK</h2>
+              <p class="text-slate-300 text-sm">Aktifkan tindakan hemat energi pada skenario di bawah ini hingga meteran beban listrik turun ke <strong>Zona Hijau (≤ 1.200 Watt)</strong>!</p>
+            </div>
+            <button onclick="navigateTo('quiz')" class="btn-3d btn-amber px-5 py-3 rounded-2xl font-bold text-sm md:text-base">
+              Lanjut ke Evaluasi & Skor →
+            </button>
+          </div>
+
+          <!-- Energy Meter Dashboard -->
+          <div class="bg-slate-900/95 border-2 border-teal-500/40 rounded-3xl p-6 shadow-xl">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+              <div>
+                <div class="text-xs font-bold uppercase text-slate-400">Konsumsi Daya Listrik Gedung SMKN 2 Selayar</div>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <span id="watt-display" class="font-display text-4xl md:text-5xl font-extrabold text-rose-400">3.400</span>
+                  <span class="text-lg font-bold text-slate-300">Watt</span>
+                  <span id="meter-status-badge" class="ml-2 px-3 py-1 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                    ⚠️ BOROS ENERGI
+                  </span>
+                </div>
+              </div>
+              <div class="text-left md:text-right">
+                <div class="text-xs text-slate-400 font-bold">Target Zona Hijau</div>
+                <div class="text-emerald-400 font-display font-bold text-xl">≤ 1.200 Watt</div>
+              </div>
+            </div>
+
+            <!-- Visual Meter Bar -->
+            <div class="w-full h-6 bg-slate-800 rounded-full overflow-hidden border border-slate-700 p-1">
+              <div id="watt-meter-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-500" style="width: 95%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] font-bold text-slate-400 mt-1.5">
+              <span class="text-emerald-400">0 W (Sangat Hemat)</span>
+              <span class="text-amber-400">1.800 W (Sedang)</span>
+              <span class="text-rose-400">3.600 W (Beban Puncak)</span>
+            </div>
+          </div>
+
+          <!-- Interactive Scenario Cards -->
+          <div id="saving-scenarios-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 7: EVALUASI KINESTETIK & PAPAN SKOR
+             ========================================================= -->
+        <section id="view-quiz" class="hidden p-4 md:p-8 max-w-6xl mx-auto space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-widest text-purple-400">POS 5 • UJI KOMPETENSI & KLASEMEN</span>
+              <h2 class="font-display text-2xl md:text-3xl font-bold text-white">Evaluasi Akhir & Papan Skor</h2>
+            </div>
+            <button onclick="navigateTo('closing')" class="btn-3d btn-emerald px-5 py-3 rounded-2xl font-bold text-sm md:text-base">
+              Lihat Sertifikat & Penutup →
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Kinesthetic Evaluation Area (5 Challenges, No A/B/C/D) -->
+            <div class="lg:col-span-7 bg-slate-900/90 border-2 border-purple-500/30 rounded-3xl p-6 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span id="eval-step-badge" class="bg-purple-500/20 text-purple-300 px-3 py-1 rounded-full text-xs font-extrabold">
+                    TANTANGAN EVALUASI 1 / 5
+                  </span>
+                  <span id="eval-score-badge" class="text-amber-400 font-bold text-sm">Skor Evaluasi: 0</span>
+                </div>
+                <h3 id="eval-question" class="font-display text-xl md:text-2xl font-bold text-white mb-2">
+                  Ketuk pasangan pernyataan yang BENAR sesuai hukum fisika energi!
+                </h3>
+                <p id="eval-instruction" class="text-slate-300 text-sm mb-5">
+                  Pilih kartu pernyataan yang tepat lalu tekan tombol kunci jawaban.
+                </p>
+
+                <!-- Kinesthetic Card Selector (2-3 Large Tactile Tiles) -->
+                <div id="eval-tiles-container" class="space-y-3">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+
+              <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between gap-3">
+                <div id="eval-feedback" class="text-sm font-bold text-slate-300"></div>
+                <button id="btn-eval-next" onclick="nextEvalQuestion()" class="hidden btn-3d btn-cyan px-5 py-2.5 rounded-xl font-bold text-sm">
+                  Tantangan Berikutnya →
+                </button>
+              </div>
+            </div>
+
+            <!-- Live Leaderboard -->
+            <div class="lg:col-span-5 bg-slate-800/90 border border-amber-500/30 rounded-3xl p-6">
+              <h3 class="font-display text-xl font-bold text-amber-400 mb-1 flex items-center gap-2">
+                <span>🏆</span> Papan Skor Kelas
+              </h3>
+              <p class="text-xs text-slate-400 mb-4">Peringkat penjelajah energi SMKN 2 Kepulauan Selayar</p>
+              <div id="leaderboard-list" class="space-y-2.5">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 8: HALAMAN PENUTUP, SERTIFIKAT & INSTRUMEN PEMBELAJARAN
+             ========================================================= -->
+        <section id="view-closing" class="hidden p-4 md:p-8 max-w-6xl mx-auto space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-widest text-rose-400">POS 6 • REFLEKSI & DOKUMENTASI</span>
+              <h2 class="font-display text-2xl md:text-3xl font-bold text-white">Penutup, Sertifikat & Instrumen</h2>
+            </div>
+            <div class="flex gap-3">
+              <button onclick="window.print()" class="btn-3d btn-amber px-5 py-3 rounded-2xl font-bold text-sm md:text-base flex items-center gap-2">
+                <span>🖨️ Cetak Sertifikat</span>
+              </button>
+              <button onclick="resetFullGame()" class="btn-3d bg-slate-800 border border-slate-600 text-slate-200 px-4 py-3 rounded-2xl font-bold text-sm">
+                🔄 Main Ulang
+              </button>
+            </div>
+          </div>
+
+          <!-- Printable Digital Certificate -->
+          <div id="printable-certificate" class="bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 border-4 border-amber-400/80 rounded-3xl p-6 md:p-10 text-center shadow-2xl relative overflow-hidden">
+            <div class="inline-block bg-amber-400/20 border border-amber-400 text-amber-300 px-4 py-1 rounded-full text-xs font-extrabold tracking-widest uppercase mb-3">
+              SERTIFIKAT PENGHARGAAN PENJELAJAH ENERGI
+            </div>
+            <h3 class="font-display text-2xl md:text-4xl font-bold text-white mb-2">Diberikan Kepada:</h3>
+            <div id="cert-student-name" class="font-display text-3xl md:text-5xl font-extrabold text-amber-400 my-3 underline decoration-cyan-400/60 underline-offset-8">
+              Nama Siswa
+            </div>
+            <div id="cert-student-class" class="text-cyan-300 font-bold text-base md:text-lg mb-4">
+              Kelas X • SMKN 2 Kepulauan Selayar
+            </div>
+            <p class="text-slate-200 max-w-2xl mx-auto text-sm md:text-base leading-relaxed mb-6">
+              Telah berhasil menyelesaikan seluruh misi interaktif pembelajaran IPAS Fase E topik <strong>"Jelajah Energi"</strong> dengan perolehan total skor akhir:
+            </p>
+            <div class="inline-flex items-center gap-6 bg-slate-950/70 border border-slate-700 px-8 py-4 rounded-2xl mb-6">
+              <div>
+                <div class="text-xs text-slate-400 uppercase font-bold">Total Skor</div>
+                <div id="cert-final-score" class="font-display text-3xl font-extrabold text-emerald-400">0</div>
+              </div>
+              <div class="h-10 w-px bg-slate-700"></div>
+              <div>
+                <div class="text-xs text-slate-400 uppercase font-bold">Predikat</div>
+                <div id="cert-grade" class="font-display text-2xl font-extrabold text-amber-400">Duta Energi</div>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row justify-between items-center max-w-2xl mx-auto pt-4 border-t border-slate-700/80 text-xs text-slate-300 gap-4">
+              <div class="text-center sm:text-left">
+                <div class="font-bold text-white">SMKN 2 Kepulauan Selayar</div>
+                <div>Mata Pelajaran IPAS • Kurikulum Merdeka</div>
+              </div>
+              <div class="text-center sm:text-right">
+                <div class="font-bold text-amber-300">Rosdiana</div>
+                <div>Guru Pengampu IPAS</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Instrumen Pretest-Posttest & Angket Respon Siswa -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-slate-800/90 border border-cyan-500/30 rounded-3xl p-6">
+              <h4 class="font-display text-xl font-bold text-cyan-300 mb-3">📋 Kisi-Kisi Instrumen Pretest & Posttest</h4>
+              <ul class="space-y-2 text-sm text-slate-300">
+                <li class="p-2.5 bg-slate-900/70 rounded-xl border border-slate-700">
+                  <strong>Indikator 1 (C2):</strong> Mengklasifikasikan bentuk energi mekanik, kimia, listrik, dan kalor pada fenomena sehari-hari.
+                </li>
+                <li class="p-2.5 bg-slate-900/70 rounded-xl border border-slate-700">
+                  <strong>Indikator 2 (C3):</strong> Menentukan urutan perubahan energi pada pembangkit listrik dan peralatan bengkel kejuruan.
+                </li>
+                <li class="p-2.5 bg-slate-900/70 rounded-xl border border-slate-700">
+                  <strong>Indikator 3 (C4):</strong> Menganalisis efisiensi penggunaan daya listrik dan potensi energi baru terbarukan (PLTS & PLTB) di wilayah pesisir.
+                </li>
+              </ul>
+            </div>
+
+            <div class="bg-slate-800/90 border border-amber-500/30 rounded-3xl p-6">
+              <h4 class="font-display text-xl font-bold text-amber-300 mb-3">📝 Angket Respon & Refleksi Siswa</h4>
+              <p class="text-sm text-slate-300 mb-4">Bagaimana pengalamanmu belajar menggunakan gim interaktif <strong>Jelajah Energi</strong> hari ini?</p>
+              <div class="grid grid-cols-3 gap-3 mb-4">
+                <button onclick="submitSurvey('Sangat Seru & Paham! 🤩')" class="btn-3d bg-slate-900 hover:bg-emerald-900/50 border border-emerald-500/40 p-3 rounded-2xl text-center">
+                  <div class="text-3xl mb-1">🤩</div>
+                  <div class="text-xs font-bold text-emerald-300">Sangat Paham</div>
+                </button>
+                <button onclick="submitSurvey('Menarik & Cukup Paham 🙂')" class="btn-3d bg-slate-900 hover:bg-cyan-900/50 border border-cyan-500/40 p-3 rounded-2xl text-center">
+                  <div class="text-3xl mb-1">🙂</div>
+                  <div class="text-xs font-bold text-cyan-300">Cukup Paham</div>
+                </button>
+                <button onclick="submitSurvey('Perlu Pendalaman Lagi 🤔')" class="btn-3d bg-slate-900 hover:bg-amber-900/50 border border-amber-500/40 p-3 rounded-2xl text-center">
+                  <div class="text-3xl mb-1">🤔</div>
+                  <div class="text-xs font-bold text-amber-300">Belajar Lagi</div>
+                </button>
+              </div>
+              <div id="survey-result-box" class="hidden p-3 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold text-center"></div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       JAVASCRIPT ENGINE: AUDIO SYNTHESIZER, STATE, DRAG/TAP & GAME LOGIC
+       ===================================================================== -->
+  <script>
+    // 1. GLOBAL APPLICATION STATE
+    const gameState = {
+      playerName: '',
+      playerClass: '',
+      audioEnabled: true,
+      currentView: 'login',
+      totalScore: 0,
+      missionScore: 0,
+      savingScore: 0,
+      evalScore: 0,
+      starsEarned: 0,
+      currentLevel: 1,
+      currentRoundIndex: 0,
+      completedRounds: new Set(),
+      selectedTokenId: null,
+      evalIndex: 0,
+      evalAnswered: false,
+      savingStates: [false, false, false, false]
+    };
+
+    // 2. WEB AUDIO API SYNTHESIZER (NO EXTERNAL MP3/WAV REQUIRED)
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          audioCtx = new AudioContext();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playSound(type) {
+      if (!gameState.audioEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.08);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'success') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);       // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.09); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.18); // G5
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'error') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.25);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } else if (type === 'win') {
+          const notes = [523.25, 659.25, 783.99, 1046.50];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + idx * 0.11);
+            g.gain.setValueAtTime(0.2, now + idx * 0.11);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.3);
+            o.start(now + idx * 0.11);
+            o.stop(now + idx * 0.11 + 0.3);
+          });
+        }
+      } catch (err) {
+        console.warn('Audio synth skipped:', err);
+      }
+    }
+
+    function toggleAudio() {
+      gameState.audioEnabled = !gameState.audioEnabled;
+      const icon = gameState.audioEnabled ? '🔊' : '🔇';
+      const label = gameState.audioEnabled ? '🔊 Audio Aktif' : '🔇 Audio Mati';
+      const audioIconEl = document.getElementById('audio-icon');
+      const loginAudioLabel = document.getElementById('login-audio-label');
+      if (audioIconEl) audioIconEl.textContent = icon;
+      if (loginAudioLabel) loginAudioLabel.textContent = label;
+      if (gameState.audioEnabled) playSound('click');
+    }
+
+    function toggleFullscreen() {
+      playSound('click');
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {
+          showToast('Mode layar penuh tidak didukung pada bingkai ini.', 'info');
+        });
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // 3. TOAST NOTIFICATION HELPER (NO ALERT())
+    let toastTimeout = null;
+    function showToast(message, variant = 'success') {
+      const banner = document.getElementById('toast-banner');
+      const iconEl = document.getElementById('toast-icon');
+      const textEl = document.getElementById('toast-text');
+
+      banner.classList.remove('hidden', 'bg-emerald-950/95', 'border-emerald-400', 'text-emerald-200',
+        'bg-rose-950/95', 'border-rose-400', 'text-rose-200',
+        'bg-slate-900/95', 'border-cyan-400', 'text-cyan-200');
+
+      if (variant === 'success') {
+        banner.classList.add('bg-emerald-950/95', 'border-emerald-400', 'text-emerald-200');
+        iconEl.textContent = '✅';
+      } else if (variant === 'error') {
+        banner.classList.add('bg-rose-950/95', 'border-rose-400', 'text-rose-200');
+        iconEl.textContent = '⚠️';
+      } else {
+        banner.classList.add('bg-slate-900/95', 'border-cyan-400', 'text-cyan-200');
+        iconEl.textContent = '💡';
+      }
+
+      textEl.textContent = message;
+      banner.classList.remove('hidden');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3200);
+    }
+
+    // 4. LOGIN & NAVIGATION HANDLERS
+    function quickFillLogin(name, className) {
+      initAudio();
+      playSound('click');
+      document.getElementById('input-name').value = name;
+      document.getElementById('input-class').value = className;
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      initAudio();
+      const nameInput = document.getElementById('input-name').value.trim();
+      const classInput = document.getElementById('input-class').value.trim();
+
+      if (!nameInput || !classInput) {
+        showToast('Silakan isi Nama Lengkap dan Kelas terlebih dahulu.', 'error');
+        return;
+      }
+
+      gameState.playerName = nameInput;
+      gameState.playerClass = classInput;
+
+      document.getElementById('hud-player-name').textContent = nameInput;
+      document.getElementById('hud-player-class').textContent = classInput;
+      document.getElementById('menu-welcome-name').textContent = nameInput;
+      document.getElementById('cert-student-name').textContent = nameInput;
+      document.getElementById('cert-student-class').textContent = `${classInput} • SMKN 2 Kepulauan Selayar`;
+
+      document.getElementById('global-header').classList.remove('hidden');
+      playSound('win');
+      navigateTo('menu');
+      showToast(`Selamat datang, ${nameInput}! Siap menjelajahi dunia energi?`, 'success');
+    }
+
+    function navigateTo(viewId) {
+      playSound('click');
+      const views = ['login', 'menu', 'intro', 'materi', 'game', 'saving', 'quiz', 'closing'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.add('hidden');
+      });
+
+      const target = document.getElementById(`view-${viewId}`);
+      if (target) {
+        target.classList.remove('hidden');
+        gameState.currentView = viewId;
+      }
+
+      if (viewId === 'materi') renderMateriCards('bentuk');
+      if (viewId === 'game') renderGameRound();
+      if (viewId === 'saving') renderSavingScenarios();
+      if (viewId === 'quiz') {
+        renderEvalQuestion();
+        renderLeaderboard();
+      }
+      if (viewId === 'closing') updateClosingSummary();
+    }
+
+    function updateGlobalHUD() {
+      gameState.totalScore = gameState.missionScore + gameState.savingScore + gameState.evalScore;
+      document.getElementById('hud-total-score').textContent = gameState.totalScore;
+      document.getElementById('mission-score-display').textContent = gameState.missionScore;
+      const totalStars = Math.min(15, gameState.completedRounds.size * 2);
+      gameState.starsEarned = totalStars;
+      document.getElementById('hud-stars-count').textContent = `${totalStars}/15`;
+    }
+
+    // 5. MATERI INTERACTIVE FLIP CARDS DATA & RENDERER
+    const materiData = {
+      bentuk: [
+        {
+          icon: '⚡',
+          title: 'Energi Listrik',
+          frontHint: 'Ketuk kartu untuk melihat penjelasan',
+          desc: 'Energi yang timbul akibat perpindahan muatan listrik (elektron) melalui penghantar. Menjadi penggerak utama mesin bengkel SMK, komputer, dan penerangan.',
+          example: 'Contoh: Generator PLTD, baterai/aki kendaraan, stopkontak.'
+        },
+        {
+          icon: '🏃',
+          title: 'Energi Kinetik (Gerak)',
+          frontHint: 'Ketuk kartu untuk melihat penjelasan',
+          desc: 'Energi yang dimiliki oleh benda karena gerakannya (Ek = ½ m·v²). Semakin besar massa dan kecepatan benda, semakin besar energi kinetiknya.',
+          example: 'Contoh: Angin laut pesisir Selayar, air terjun, roda motor berputar.'
+        },
+        {
+          icon: '🔋',
+          title: 'Energi Kimia',
+          frontHint: 'Ketuk kartu untuk melihat penjelasan',
+          desc: 'Energi yang tersimpan dalam ikatan kimia suatu zat dan dilepaskan saat terjadi reaksi kimia seperti pembakaran atau reaksi elektrokimia.',
+          example: 'Contoh: Bahan bakar solar/bensin, aki, baterai lithium, makanan.'
+        },
+        {
+          icon: '🔥',
+          title: 'Energi Kalor (Panas)',
+          frontHint: 'Ketuk kartu untuk melihat penjelasan',
+          desc: 'Energi panas yang berpindah dari benda bersuhu tinggi ke benda bersuhu lebih rendah. Sangat penting dalam proses pengelasan dan mesin kalor.',
+          example: 'Contoh: Sinar matahari, kompor gas, mesin las listrik, setrika.'
+        },
+        {
+          icon: '☀️',
+          title: 'Energi Cahaya / Radiasi',
+          frontHint: 'Ketuk kartu untuk melihat penjelasan',
+          desc: 'Energi yang dipancarkan dalam bentuk gelombang elektromagnetik dan dapat merambat tanpa medium perantara.',
+          example: 'Contoh: Radiasi sinar matahari tropis, lampu LED, sinar laser.'
+        },
+        {
+          icon: '⛰️',
+          title: 'Energi Potensial',
+          frontHint: 'Ketuk kartu untuk melihat penjelasan',
+          desc: 'Energi yang tersimpan pada benda karena posisi ketinggiannya (Ep = m·g·h) atau elastisitasnya (pegas).',
+          example: 'Contoh: Air di bendungan tinggi, pegas shockbreaker motor.'
+        }
+      ],
+      hukum: [
+        {
+          icon: '♻️',
+          title: 'Hukum Kekekalan Energi',
+          frontHint: 'Ketuk untuk membaca bunyi hukum',
+          desc: 'Energi tidak dapat diciptakan dan tidak dapat dimusnahkan, melainkan hanya dapat diubah (ditransformasikan) dari satu bentuk ke bentuk energi lainnya.',
+          example: 'Total energi sebelum dan sesudah perubahan selalu tetap.'
+        },
+        {
+          icon: '🏍️',
+          title: 'Transformasi pada Sepeda Motor',
+          frontHint: 'Ketuk untuk melihat rantai energi',
+          desc: 'Bahan bakar (Energi Kimia) dibakar di ruang bakar menjadi Energi Kalor & Tekanan, lalu menggerakkan piston menjadi Energi Kinetik.',
+          example: 'Kimia → Kalor → Kinetik (Gerak).'
+        },
+        {
+          icon: '🔆',
+          title: 'Transformasi Panel Surya (PLTS)',
+          frontHint: 'Ketuk untuk melihat rantai energi',
+          desc: 'Sel fotovoltaik menangkap foton sinar matahari (Energi Cahaya) dan langsung mengubahnya menjadi arus searah (Energi Listrik).',
+          example: 'Cahaya Matahari → Listrik → Disimpan di Baterai (Kimia).'
+        }
+      ],
+      selayar: [
+        {
+          icon: '🌞',
+          title: 'PLTS Kepulauan Selayar',
+          frontHint: 'Potensi Energi Terbarukan Lokal',
+          desc: 'Sebagai wilayah kepulauan tropis dengan intensitas penyinaran matahari tinggi sepanjang tahun, Kepulauan Selayar sangat ideal untuk Pembangkit Listrik Tenaga Surya (PLTS).',
+          example: 'PLTS Hibrida Selayar membantu memasok listrik bersih ramah lingkungan.'
+        },
+        {
+          icon: '🌬️',
+          title: 'Energi Angin Pesisir (PLTB)',
+          frontHint: 'Potensi Angin Laut & Darat',
+          desc: 'Hembusan angin laut di pesisir Benteng hingga Bontosikuyu memiliki energi kinetik yang dapat memutar turbin angin menjadi energi listrik.',
+          example: 'Energi Kinetik Angin → Kinetik Turbin → Energi Listrik.'
+        },
+        {
+          icon: '🌊',
+          title: 'Energi Gelombang & Arus Laut',
+          frontHint: 'Potensi Kemaritiman Selayar',
+          desc: 'Perairan Selayar dikelilingi laut luas dengan arus pasang surut dan gelombang yang merupakan sumber energi terbarukan masa depan.',
+          example: 'Ramah lingkungan dan tidak menghasilkan emisi karbon.'
+        }
+      ]
+    };
+
+    function filterMateri(category) {
+      playSound('click');
+      document.querySelectorAll('.materi-tab').forEach(btn => {
+        btn.classList.remove('bg-amber-400', 'text-slate-950');
+        btn.classList.add('bg-slate-800', 'text-slate-300', 'border', 'border-slate-600');
+      });
+      const activeBtn = document.getElementById(`tab-${category}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-slate-800', 'text-slate-300', 'border', 'border-slate-600');
+        activeBtn.classList.add('bg-amber-400', 'text-slate-950');
+      }
+      renderMateriCards(category);
+    }
+
+    function renderMateriCards(category) {
+      const grid = document.getElementById('materi-cards-grid');
+      const items = materiData[category] || materiData.bentuk;
+      grid.innerHTML = items.map((item, idx) => `
+        <div onclick="flipCard(this)" class="flip-card h-64">
+          <div class="flip-card-inner">
+            <!-- Front -->
+            <div class="flip-front bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-cyan-500/30 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+              <div class="text-5xl mb-3">${item.icon}</div>
+              <h3 class="font-display text-xl font-bold text-white mb-2">${item.title}</h3>
+              <span class="text-xs font-bold text-amber-300 bg-amber-500/15 px-3 py-1 rounded-full border border-amber-400/30">
+                🔄 ${item.frontHint}
+              </span>
+            </div>
+            <!-- Back -->
+            <div class="flip-back bg-gradient-to-br from-blue-900 to-slate-900 border-2 border-amber-400/60 p-5 flex flex-col justify-between shadow-xl">
+              <div>
+                <div class="flex items-center gap-2 text-amber-300 font-display font-bold text-lg mb-2">
+                  <span>${item.icon}</span>
+                  <span>${item.title}</span>
+                </div>
+                <p class="text-slate-100 text-xs md:text-sm leading-relaxed">${item.desc}</p>
+              </div>
+              <div class="bg-slate-950/60 p-2.5 rounded-xl border border-cyan-400/30 text-xs text-cyan-200 font-semibold">
+                ${item.example}
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function flipCard(cardEl) {
+      playSound('click');
+      cardEl.classList.toggle('flipped');
+    }
+
+    // 6. MAIN KINESTHETIC GAME: MISI "UBAH ENERGI" (8 ROUNDS ACROSS 3 LEVELS)
+    const gameRounds = [
+      // LEVEL 1: Pasangan Bentuk Energi (Ronde 1 - 3)
+      {
+        level: 1,
+        title: 'Ronde 1: Cocokkan Alat dengan Bentuk Energi Keluarannya!',
+        subtitle: 'Seret kartu alat ke kotak bentuk energi utama yang dihasilkannya.',
+        zones: [
+          { id: 'z_kalor', label: 'Energi Kalor (Panas)', icon: '🔥' },
+          { id: 'z_kinetik', label: 'Energi Kinetik (Gerak)', icon: '💨' },
+          { id: 'z_cahaya', label: 'Energi Cahaya', icon: '💡' }
+        ],
+        tokens: [
+          { id: 't1', label: 'Setrika Listrik', icon: '🧺', target: 'z_kalor', hint: 'Setrika menghasilkan panas untuk merapikan pakaian.' },
+          { id: 't2', label: 'Kipas Angin', icon: '🌀', target: 'z_kinetik', hint: 'Baling-baling kipas bergerak menghasilkan energi kinetik.' },
+          { id: 't3', label: 'Lampu LED Kelas', icon: '🔦', target: 'z_cahaya', hint: 'Lampu LED memancarkan energi cahaya untuk menerangi ruangan.' }
+        ]
+      },
+      {
+        level: 1,
+        title: 'Ronde 2: Identifikasi Sumber Energi Kimia, Listrik & Potensial!',
+        subtitle: 'Pasangkan setiap objek dengan jenis energi yang tersimpan di dalamnya.',
+        zones: [
+          { id: 'z_kimia', label: 'Energi Kimia', icon: '🧪' },
+          { id: 'z_listrik', label: 'Energi Listrik', icon: '⚡' },
+          { id: 'z_potensial', label: 'Energi Potensial', icon: '⛰️' }
+        ],
+        tokens: [
+          { id: 't4', label: 'Bahan Bakar Solar', icon: '⛽', target: 'z_kimia', hint: 'Solar menyimpan energi kimia dalam ikatan hidrokarbonnya.' },
+          { id: 't5', label: 'Arus Jaringan PLN', icon: '🔌', target: 'z_listrik', hint: 'Jaringan PLN mengalirkan energi listrik ke sekolah.' },
+          { id: 't6', label: 'Air Bendungan Tinggi', icon: '🌊', target: 'z_potensial', hint: 'Air pada ketinggian memiliki energi potensial gravitasi.' }
+        ]
+      },
+      {
+        level: 1,
+        title: 'Ronde 3: Peralatan Bengkel & Praktik SMK!',
+        subtitle: 'Kelompokkan alat praktik kejuruan sesuai energi utama yang dimanfaatkan.',
+        zones: [
+          { id: 'z_bengkel_panas', label: 'Energi Kalor Tinggi', icon: '🌡️' },
+          { id: 'z_bengkel_gerak', label: 'Energi Kinetik Putar', icon: '⚙️' },
+          { id: 'z_bengkel_kimia', label: 'Energi Kimia Baterai', icon: '🔋' }
+        ],
+        tokens: [
+          { id: 't7', label: 'Mesin Las Listrik', icon: '火花', target: 'z_bengkel_panas', hint: 'Busur las menghasilkan kalor tinggi untuk menyambung logam.' },
+          { id: 't8', label: 'Bor Listrik Tangan', icon: '🔩', target: 'z_bengkel_gerak', hint: 'Motor bor mengubah listrik menjadi gerak putar mata bor.' },
+          { id: 't9', label: 'Aki / Accu Motor', icon: '🪫', target: 'z_bengkel_kimia', hint: 'Aki menyimpan energi kimia yang diubah menjadi listrik.' }
+        ]
+      },
+      // LEVEL 2: Rantai Transformasi Energi (Ronde 4 - 6)
+      {
+        level: 2,
+        title: 'Ronde 4: Urutkan Transformasi Pembangkit Listrik Tenaga Surya (PLTS)!',
+        subtitle: 'Susun urutan perubahan energi dari Tahap 1 hingga Tahap 3.',
+        zones: [
+          { id: 'step_1', label: 'Tahap 1 (Sumber Awal)', icon: '1️⃣' },
+          { id: 'step_2', label: 'Tahap 2 (Panel Surya)', icon: '2️⃣' },
+          { id: 'step_3', label: 'Tahap 3 (Baterai / Aki)', icon: '3️⃣' }
+        ],
+        tokens: [
+          { id: 's1', label: 'Energi Cahaya Matahari', icon: '☀️', target: 'step_1', hint: 'Tahap pertama dimulai dari sinar matahari yang mengenai panel.' },
+          { id: 's2', label: 'Energi Listrik DC', icon: '⚡', target: 'step_2', hint: 'Sel surya mengubah cahaya langsung menjadi energi listrik.' },
+          { id: 's3', label: 'Energi Kimia Baterai', icon: '🔋', target: 'step_3', hint: 'Listrik disimpan ke dalam baterai dalam bentuk energi kimia.' }
+        ]
+      },
+      {
+        level: 2,
+        title: 'Ronde 5: Rantai Energi Sepeda Motor Berjalan!',
+        subtitle: 'Susun urutan perubahan energi sejak bensin diisi hingga motor melaju.',
+        zones: [
+          { id: 'm_1', label: 'Tahap 1 (Tangki BBM)', icon: '1️⃣' },
+          { id: 'm_2', label: 'Tahap 2 (Ruang Bakar)', icon: '2️⃣' },
+          { id: 'm_3', label: 'Tahap 3 (Roda Berputar)', icon: '3️⃣' }
+        ],
+        tokens: [
+          { id: 'mt1', label: 'Energi Kimia Bensin', icon: '⛽', target: 'm_1', hint: 'Bensin di tangki menyimpan energi kimia.' },
+          { id: 'mt2', label: 'Energi Kalor Pembakaran', icon: '🔥', target: 'm_2', hint: 'Busi memantik pembakaran menghasilkan panas/kalor.' },
+          { id: 'mt3', label: 'Energi Kinetik Roda', icon: '🏍️', target: 'm_3', hint: 'Piston menggerakkan roda menjadi energi kinetik.' }
+        ]
+      },
+      {
+        level: 2,
+        title: 'Ronde 6: Rantai Energi Pembangkit Listrik Tenaga Bayu (Angin)!',
+        subtitle: 'Urutkan proses perubahan energi angin pesisir Selayar menjadi penerangan.',
+        zones: [
+          { id: 'w_1', label: 'Tahap 1 (Hembusan Angin)', icon: '1️⃣' },
+          { id: 'w_2', label: 'Tahap 2 (Generator Turbin)', icon: '2️⃣' },
+          { id: 'w_3', label: 'Tahap 3 (Lampu Rumah)', icon: '3️⃣' }
+        ],
+        tokens: [
+          { id: 'wt1', label: 'Energi Kinetik Angin', icon: '🌬️', target: 'w_1', hint: 'Angin laut yang bergerak memiliki energi kinetik.' },
+          { id: 'wt2', label: 'Energi Listrik Generator', icon: '⚡', target: 'w_2', hint: 'Putaran turbin memutar generator menghasilkan listrik.' },
+          { id: 'wt3', label: 'Energi Cahaya Lampu', icon: '💡', target: 'w_3', hint: 'Listrik dialirkan ke rumah untuk menyalakan lampu.' }
+        ]
+      },
+      // LEVEL 3: Terbarukan vs Tak Terbarukan (Ronde 7 - 8)
+      {
+        level: 3,
+        title: 'Ronde 7: Pilah Sumber Energi Terbarukan & Fosil!',
+        subtitle: 'Kelompokkan sumber energi sesuai ketersediaannya di alam.',
+        zones: [
+          { id: 'z_terbarukan', label: 'Energi Terbarukan (Bersih)', icon: '🌱' },
+          { id: 'z_fosil', label: 'Energi Tak Terbarukan (Fosil)', icon: '🏭' }
+        ],
+        tokens: [
+          { id: 'r1', label: 'Sinar Surya Tropis', icon: '🌞', target: 'z_terbarukan', hint: 'Sinar matahari selalu tersedia dan ramah lingkungan.' },
+          { id: 'r2', label: 'Batu Bara PLTU', icon: '🪨', target: 'z_fosil', hint: 'Batu bara membutuhkan jutaan tahun untuk terbentuk kembali.' },
+          { id: 'r3', label: 'Arus & Gelombang Laut', icon: '🌊', target: 'z_terbarukan', hint: 'Gelombang laut terus bergerak secara alami dan terbarukan.' },
+          { id: 'r4', label: 'Minyak Bumi (Solar)', icon: '🛢️', target: 'z_fosil', hint: 'Minyak bumi merupakan sumber energi fosil terbatas.' }
+        ]
+      },
+      {
+        level: 3,
+        title: 'Ronde 8: Misi Final — Solusi Transisi Energi Hijau!',
+        subtitle: 'Pasangkan masalah energi dengan solusi teknologi terbarukan yang tepat.',
+        zones: [
+          { id: 'sol_plts', label: 'Solusi Panel Surya (PLTS)', icon: '🔆' },
+          { id: 'sol_biogas', label: 'Solusi Biogas Limbah', icon: '♻️' }
+        ],
+        tokens: [
+          { id: 'f1', label: 'Atap Gedung Sekolah Terik', icon: '🏫', target: 'sol_plts', hint: 'Atap gedung yang terik sangat optimal dipasangi panel surya.' },
+          { id: 'f2', label: 'Limbah Organik Peternakan', icon: '🐄', target: 'sol_biogas', hint: 'Limbah organik dapat diolah menjadi gas metana (biogas).' },
+          { id: 'f3', label: 'Pulau Kecil Terpencil', icon: '🏝️', target: 'sol_plts', hint: 'Pulau kecil mandiri energi dengan PLTS komunal.' }
+        ]
+      }
+    ];
+
+    let matchedInCurrentRound = 0;
+
+    function selectGameLevel(lvl) {
+      playSound('click');
+      const idx = gameRounds.findIndex(r => r.level === lvl);
+      if (idx !== -1) {
+        gameState.currentRoundIndex = idx;
+        renderGameRound();
+      }
+    }
+
+    function renderGameRound() {
+      const round = gameRounds[gameState.currentRoundIndex];
+      gameState.currentLevel = round.level;
+      gameState.selectedTokenId = null;
+      matchedInCurrentRound = 0;
+
+      // Update level buttons
+      [1, 2, 3].forEach(l => {
+        const btn = document.getElementById(`lvl-btn-${l}`);
+        if (l === round.level) {
+          btn.className = 'px-4 py-2 rounded-xl font-bold text-sm bg-emerald-500 text-slate-950 shadow-md';
+        } else {
+          btn.className = 'px-4 py-2 rounded-xl font-bold text-sm bg-slate-700 text-slate-200 hover:bg-slate-600';
+        }
+      });
+
+      // Update Progress HUD
+      const roundNum = gameState.currentRoundIndex + 1;
+      const totalRounds = gameRounds.length;
+      const pct = Math.round((roundNum / totalRounds) * 100);
+      document.getElementById('round-label').textContent = `Ronde ${roundNum} dari ${totalRounds}`;
+      document.getElementById('round-percent').textContent = `${pct}%`;
+      document.getElementById('round-progress-bar').style.width = `${pct}%`;
+      document.getElementById('round-badge').textContent = `LEVEL ${round.level} • RONDE ${roundNum}/${totalRounds}`;
+      document.getElementById('round-title').textContent = round.title;
+      document.getElementById('round-subtitle').textContent = round.subtitle;
+      document.getElementById('round-complete-bar').classList.add('hidden');
+      document.getElementById('selected-hint').classList.add('hidden');
+
+      // Render Drop Zones
+      const dzContainer = document.getElementById('arena-dropzones');
+      dzContainer.className = `my-5 grid grid-cols-1 ${round.zones.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'} gap-4`;
+      dzContainer.innerHTML = round.zones.map(zone => `
+        <div data-zone-id="${zone.id}"
+             onclick="handleZoneTap('${zone.id}')"
+             ondragover="handleDragOver(event, this)"
+             ondragleave="handleDragLeave(this)"
+             ondrop="handleDrop(event, '${zone.id}', this)"
+             class="drop-zone bg-slate-800/70 border-2 border-dashed border-cyan-400/50 rounded-2xl p-5 min-h-[165px] flex flex-col items-center justify-between text-center cursor-pointer">
+          <div class="w-full">
+            <div class="text-3xl mb-1">${zone.icon}</div>
+            <div class="font-display font-bold text-base md:text-lg text-cyan-200">${zone.label}</div>
+          </div>
+          <div id="zone-slot-${zone.id}" class="w-full mt-3 min-h-[56px] flex flex-col gap-2 items-center justify-center rounded-xl bg-slate-950/50 border border-slate-700/70 p-2 text-xs text-slate-400">
+            Letakkan kartu di sini
+          </div>
+        </div>
+      `).join('');
+
+      // Shuffle tokens for replay variety
+      const shuffledTokens = [...round.tokens].sort(() => Math.random() - 0.5);
+      const tokenContainer = document.getElementById('arena-tokens');
+      tokenContainer.innerHTML = shuffledTokens.map(tok => `
+        <div id="token-${tok.id}"
+             draggable="true"
+             data-token-id="${tok.id}"
+             onclick="handleTokenTap('${tok.id}')"
+             ondragstart="handleDragStart(event, '${tok.id}')"
+             ondragend="handleDragEnd(this)"
+             class="drag-token bg-gradient-to-b from-slate-700 to-slate-800 border-2 border-amber-400/70 px-5 py-3.5 rounded-2xl flex items-center gap-3 shadow-lg">
+          <span class="text-2xl">${tok.icon}</span>
+          <span class="font-bold text-white text-sm md:text-base">${tok.label}</span>
+        </div>
+      `).join('');
+
+      attachTouchDragHandlers();
+    }
+
+    // Dual Control: Drag & Drop + Tap-to-Select / Tap-to-Place (Ideal for Interactive Whiteboards)
+    function handleTokenTap(tokenId) {
+      playSound('click');
+      document.querySelectorAll('.drag-token').forEach(el => el.classList.remove('selected-token'));
+      if (gameState.selectedTokenId === tokenId) {
+        gameState.selectedTokenId = null;
+        document.getElementById('selected-hint').classList.add('hidden');
+      } else {
+        gameState.selectedTokenId = tokenId;
+        const el = document.getElementById(`token-${tokenId}`);
+        if (el) el.classList.add('selected-token');
+        document.getElementById('selected-hint').classList.remove('hidden');
+      }
+    }
+
+    function handleZoneTap(zoneId) {
+      if (!gameState.selectedTokenId) {
+        showToast('Ketuk salah satu kartu energi di bawah terlebih dahulu, lalu ketuk kotak ini!', 'info');
+        return;
+      }
+      evaluatePlacement(gameState.selectedTokenId, zoneId);
+    }
+
+    function handleDragStart(event, tokenId) {
+      initAudio();
+      gameState.selectedTokenId = tokenId;
+      event.dataTransfer.setData('text/plain', tokenId);
+      event.target.classList.add('dragging-active');
+    }
+
+    function handleDragEnd(el) {
+      el.classList.remove('dragging-active');
+    }
+
+    function handleDragOver(event, zoneEl) {
+      event.preventDefault();
+      zoneEl.classList.add('highlight-zone');
+    }
+
+    function handleDragLeave(zoneEl) {
+      zoneEl.classList.remove('highlight-zone');
+    }
+
+    function handleDrop(event, zoneId, zoneEl) {
+      event.preventDefault();
+      zoneEl.classList.remove('highlight-zone');
+      const tokenId = event.dataTransfer.getData('text/plain') || gameState.selectedTokenId;
+      if (tokenId) evaluatePlacement(tokenId, zoneId);
+    }
+
+    // Custom Touch Drag for Android Tablets & Touchscreens
+    function attachTouchDragHandlers() {
+      const ghost = document.getElementById('drag-ghost');
+      document.querySelectorAll('.drag-token').forEach(tokenEl => {
+        let isTouchDragging = false;
+        tokenEl.addEventListener('touchstart', (e) => {
+          initAudio();
+          const touch = e.touches[0];
+          gameState.selectedTokenId = tokenEl.dataset.tokenId;
+          isTouchDragging = true;
+          ghost.innerHTML = tokenEl.innerHTML;
+          ghost.style.left = `${touch.clientX}px`;
+          ghost.style.top = `${touch.clientY}px`;
+          ghost.style.display = 'flex';
+        }, { passive: true });
+
+        tokenEl.addEventListener('touchmove', (e) => {
+          if (!isTouchDragging) return;
+          const touch = e.touches[0];
+          ghost.style.left = `${touch.clientX}px`;
+          ghost.style.top = `${touch.clientY}px`;
+        }, { passive: true });
+
+        tokenEl.addEventListener('touchend', (e) => {
+          if (!isTouchDragging) return;
+          isTouchDragging = false;
+          ghost.style.display = 'none';
+          const touch = e.changedTouches[0];
+          const targetEl = document.elementFromPoint(touch.clientX, touch.clientY);
+          const dropZone = targetEl ? targetEl.closest('.drop-zone') : null;
+          if (dropZone && dropZone.dataset.zoneId) {
+            evaluatePlacement(tokenEl.dataset.tokenId, dropZone.dataset.zoneId);
+          }
+        });
+      });
+    }
+
+    function evaluatePlacement(tokenId, zoneId) {
+      const round = gameRounds[gameState.currentRoundIndex];
+      const tokenObj = round.tokens.find(t => t.id === tokenId);
+      if (!tokenObj) return;
+
+      const tokenEl = document.getElementById(`token-${tokenId}`);
+      const zoneEl = document.querySelector(`[data-zone-id="${zoneId}"]`);
+
+      if (tokenObj.target === zoneId) {
+        // CORRECT MATCH
+        playSound('success');
+        if (tokenEl) tokenEl.remove();
+        gameState.selectedTokenId = null;
+        document.getElementById('selected-hint').classList.add('hidden');
+
+        const slot = document.getElementById(`zone-slot-${zoneId}`);
+        if (slot) {
+          if (slot.textContent.includes('Letakkan kartu')) slot.innerHTML = '';
+          const placedChip = document.createElement('div');
+          placedChip.className = 'w-full bg-emerald-500/25 border border-emerald-400 text-emerald-200 px-3 py-2 rounded-xl font-bold text-sm flex items-center justify-center gap-2 animate-pop';
+          placedChip.innerHTML = `<span>✅ ${tokenObj.icon}</span><span>${tokenObj.label}</span>`;
+          slot.appendChild(placedChip);
+        }
+
+        if (zoneEl) zoneEl.classList.add('matched-zone');
+        gameState.missionScore += 25;
+        matchedInCurrentRound++;
+        updateGlobalHUD();
+        showToast(`Tepat! ${tokenObj.hint}`, 'success');
+
+        if (matchedInCurrentRound >= round.tokens.length) {
+          gameState.completedRounds.add(gameState.currentRoundIndex);
+          updateGlobalHUD();
+          playSound('win');
+          const completeBar = document.getElementById('round-complete-bar');
+          const nextBtn = document.getElementById('btn-next-round');
+          completeBar.classList.remove('hidden');
+
+          if (gameState.currentRoundIndex < gameRounds.length - 1) {
+            nextBtn.textContent = 'Ronde Berikutnya →';
+            nextBtn.onclick = nextRound;
+          } else {
+            nextBtn.textContent = 'Lanjut ke Tantangan Hemat Energi →';
+            nextBtn.onclick = () => navigateTo('saving');
+          }
+        }
+      } else {
+        // WRONG MATCH
+        playSound('error');
+        if (tokenEl) {
+          tokenEl.classList.remove('selected-token');
+          tokenEl.classList.add('animate-shake');
+          setTimeout(() => tokenEl.classList.remove('animate-shake'), 480);
+        }
+        gameState.selectedTokenId = null;
+        document.getElementById('selected-hint').classList.add('hidden');
+        showToast(`Belum tepat! Petunjuk: ${tokenObj.hint}`, 'error');
+      }
+    }
+
+    function nextRound() {
+      playSound('click');
+      if (gameState.currentRoundIndex < gameRounds.length - 1) {
+        gameState.currentRoundIndex++;
+        renderGameRound();
+      } else {
+        navigateTo('saving');
+      }
+    }
+
+    // 7. TANTANGAN HEMAT ENERGI (SIMULATION)
+    const savingScenarios = [
+      {
+        title: 'Ruang Kelas X TKJ (Siang Terik)',
+        problem: 'Semua lampu neon 400W menyala padahal cahaya matahari masuk terang melalui jendela.',
+        solution: 'Matikan lampu siang hari & maksimalkan pencahayaan alami',
+        wattSaved: 600,
+        icon: '☀️'
+      },
+      {
+        title: 'Pendingin Ruangan (AC Lab Komputer)',
+        problem: 'Suhu AC disetel 16°C dan pintu laboratorium dibiarkan terbuka lebar.',
+        solution: 'Atur suhu ideal 25°C & tutup rapat pintu laboratorium',
+        wattSaved: 750,
+        icon: '❄️'
+      },
+      {
+        title: 'Peralatan Bengkel & Komputer Praktik',
+        problem: '15 monitor komputer & mesin gerinda dibiarkan standby saat jam istirahat.',
+        solution: 'Aktifkan mode hemat daya & cabut steker alat tak terpakai',
+        wattSaved: 550,
+        icon: '🖥️'
+      },
+      {
+        title: 'Penerangan Koridor & Taman Sekolah',
+        problem: 'Lampu taman menggunakan bohlam pijar lama yang boros daya listrik.',
+        solution: 'Ganti dengan lampu LED hemat energi bertenaga surya',
+        wattSaved: 450,
+        icon: '💡'
+      }
+    ];
+
+    function renderSavingScenarios() {
+      const grid = document.getElementById('saving-scenarios-grid');
+      grid.innerHTML = savingScenarios.map((sc, idx) => {
+        const isFixed = gameState.savingStates[idx];
+        return `
+          <div class="bg-slate-800/90 border-2 ${isFixed ? 'border-emerald-400 bg-emerald-950/30' : 'border-slate-700'} rounded-3xl p-5 flex flex-col justify-between transition">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-2xl">${sc.icon}</span>
+                <span class="text-xs font-extrabold px-3 py-1 rounded-full ${isFixed ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                  ${isFixed ? `✅ Hemat ${sc.wattSaved} W` : `⚠️ Boros +${sc.wattSaved} W`}
+                </span>
+              </div>
+              <h4 class="font-display text-lg font-bold text-white mb-1">${sc.title}</h4>
+              <p class="text-xs md:text-sm text-slate-300 mb-4">${sc.problem}</p>
+            </div>
+            <button onclick="toggleSavingAction(${idx})"
+              class="btn-3d w-full py-3 px-4 rounded-2xl font-bold text-sm ${isFixed ? 'btn-emerald' : 'btn-cyan'}">
+              ${isFixed ? `✔️ ${sc.solution}` : `🔧 Terapkan: ${sc.solution}`}
+            </button>
+          </div>
+        `;
+      }).join('');
+      updateWattMeter();
+    }
+
+    function toggleSavingAction(index) {
+      gameState.savingStates[index] = !gameState.savingStates[index];
+      playSound(gameState.savingStates[index] ? 'success' : 'click');
+
+      const activeCount = gameState.savingStates.filter(Boolean).length;
+      gameState.savingScore = activeCount * 50;
+      updateGlobalHUD();
+      renderSavingScenarios();
+
+      if (activeCount === savingScenarios.length) {
+        playSound('win');
+        showToast('Luar biasa! Daya listrik sekolah berhasil ditekan ke Zona Hijau!', 'success');
+      }
+    }
+
+    function updateWattMeter() {
+      const baseWatt = 3400;
+      let savedTotal = 0;
+      savingScenarios.forEach((sc, idx) => {
+        if (gameState.savingStates[idx]) savedTotal += sc.wattSaved;
+      });
+      const currentWatt = Math.max(850, baseWatt - savedTotal);
+      const pct = Math.min(100, Math.round((currentWatt / 3600) * 100));
+
+      const wattEl = document.getElementById('watt-display');
+      const barEl = document.getElementById('watt-meter-bar');
+      const badgeEl = document.getElementById('meter-status-badge');
+
+      wattEl.textContent = currentWatt.toLocaleString('id-ID');
+      barEl.style.width = `${pct}%`;
+
+      if (currentWatt <= 1200) {
+        wattEl.className = 'font-display text-4xl md:text-5xl font-extrabold text-emerald-400';
+        badgeEl.className = 'ml-2 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        badgeEl.textContent = '🌱 ZONA HIJAU • SANGAT HEMAT';
+      } else if (currentWatt <= 2200) {
+        wattEl.className = 'font-display text-4xl md:text-5xl font-extrabold text-amber-400';
+        badgeEl.className = 'ml-2 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        badgeEl.textContent = '⚡ ZONA SEDANG • TERUS HEMAT';
+      } else {
+        wattEl.className = 'font-display text-4xl md:text-5xl font-extrabold text-rose-400';
+        badgeEl.className = 'ml-2 px-3 py-1 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        badgeEl.textContent = '⚠️ BOROS ENERGI';
+      }
+    }
+
+    // 8. KINESTHETIC EVALUATION (NO A/B/C/D MULTIPLE CHOICE) & LEADERBOARD
+    const evalChallenges = [
+      {
+        prompt: 'Ketuk kartu pernyataan yang BENAR mengenai Hukum Kekekalan Energi!',
+        tiles: [
+          { text: 'Energi dapat dimusnahkan sepenuhnya saat baterai habis.', correct: false },
+          { text: 'Energi tidak dapat diciptakan atau dimusnahkan, hanya berubah bentuk.', correct: true },
+          { text: 'Energi listrik selalu berubah menjadi energi kimia saja.', correct: false }
+        ],
+        explanation: 'Tepat! Total energi di alam semesta selalu kekal dan hanya bertransformasi.'
+      },
+      {
+        prompt: 'Ketuk kartu rantai perubahan energi yang terjadi pada Setrika Listrik!',
+        tiles: [
+          { text: 'Energi Listrik ➔ Energi Kalor (Panas)', correct: true },
+          { text: 'Energi Kalor ➔ Energi Kinetik Putar', correct: false },
+          { text: 'Energi Cahaya ➔ Energi Kimia', correct: false }
+        ],
+        explanation: 'Benar! Elemen pemanas setrika mengubah energi listrik menjadi kalor.'
+      },
+      {
+        prompt: 'Ketuk kartu sumber energi terbarukan yang potensial dikembangkan di Kepulauan Selayar!',
+        tiles: [
+          { text: 'Pertambangan Batu Bara Bawah Tanah', correct: false },
+          { text: 'Pembangkit Listrik Tenaga Surya (PLTS) & Angin Pesisir', correct: true },
+          { text: 'Pembangkit Listrik Tenaga Nuklir', correct: false }
+        ],
+        explanation: 'Sangat tepat! Kepulauan Selayar kaya akan sinar matahari tropis dan angin laut.'
+      },
+      {
+        prompt: 'Ketuk kartu tindakan paling efektif untuk menurunkan beban listrik di lab komputer SMK!',
+        tiles: [
+          { text: 'Menyetel suhu AC pada 16°C dengan pintu terbuka', correct: false },
+          { text: 'Mematikan monitor & mengatur suhu AC pada 25°C saat ruangan tertutup', correct: true },
+          { text: 'Menyalakan seluruh lampu ruangan di siang hari terik', correct: false }
+        ],
+        explanation: 'Betul! Pengaturan suhu AC 25°C dan mematikan layar idle menghemat daya signifikan.'
+      },
+      {
+        prompt: 'Ketuk kartu bentuk energi yang tersimpan dalam tangki bahan bakar kendaraan!',
+        tiles: [
+          { text: 'Energi Kimia', correct: true },
+          { text: 'Energi Potensial Pegas', correct: false },
+          { text: 'Energi Radiasi Gelombang', correct: false }
+        ],
+        explanation: 'Hebat! Bahan bakar minyak menyimpan energi kimia yang dilepaskan saat pembakaran.'
+      }
+    ];
+
+    function renderEvalQuestion() {
+      const q = evalChallenges[gameState.evalIndex];
+      gameState.evalAnswered = false;
+
+      document.getElementById('eval-step-badge').textContent = `TANTANGAN EVALUASI ${gameState.evalIndex + 1} / ${evalChallenges.length}`;
+      document.getElementById('eval-score-badge').textContent = `Skor Evaluasi: ${gameState.evalScore}`;
+      document.getElementById('eval-question').textContent = q.prompt;
+      document.getElementById('eval-feedback').textContent = '';
+      document.getElementById('btn-eval-next').classList.add('hidden');
+
+      const container = document.getElementById('eval-tiles-container');
+      container.innerHTML = q.tiles.map((tile, i) => `
+        <button onclick="selectEvalTile(${i}, this)"
+          class="eval-tile w-full text-left p-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-white font-semibold text-sm md:text-base transition flex items-center gap-3">
+          <span class="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-400/40 flex items-center justify-center text-purple-300 font-bold shrink-0">⚡</span>
+          <span>${tile.text}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectEvalTile(tileIndex, btnEl) {
+      if (gameState.evalAnswered) return;
+      const q = evalChallenges[gameState.evalIndex];
+      const chosen = q.tiles[tileIndex];
+      gameState.evalAnswered = true;
+
+      const feedbackEl = document.getElementById('eval-feedback');
+      const nextBtn = document.getElementById('btn-eval-next');
+
+      if (chosen.correct) {
+        playSound('success');
+        btnEl.classList.remove('border-slate-600', 'bg-slate-800');
+        btnEl.classList.add('border-emerald-400', 'bg-emerald-950/60', 'text-emerald-200');
+        gameState.evalScore += 40;
+        updateGlobalHUD();
+        renderLeaderboard();
+        document.getElementById('eval-score-badge').textContent = `Skor Evaluasi: ${gameState.evalScore}`;
+        feedbackEl.className = 'text-sm font-bold text-emerald-300';
+        feedbackEl.textContent = `✅ ${q.explanation}`;
+      } else {
+        playSound('error');
+        btnEl.classList.remove('border-slate-600', 'bg-slate-800');
+        btnEl.classList.add('border-rose-400', 'bg-rose-950/60', 'text-rose-200', 'animate-shake');
+        feedbackEl.className = 'text-sm font-bold text-rose-300';
+        feedbackEl.textContent = `⚠️ Kurang tepat. ${q.explanation}`;
+      }
+
+      nextBtn.classList.remove('hidden');
+      if (gameState.evalIndex === evalChallenges.length - 1) {
+        nextBtn.textContent = 'Selesai! Lihat Sertifikat →';
+      } else {
+        nextBtn.textContent = 'Tantangan Berikutnya →';
+      }
+    }
+
+    function nextEvalQuestion() {
+      playSound('click');
+      if (gameState.evalIndex < evalChallenges.length - 1) {
+        gameState.evalIndex++;
+        renderEvalQuestion();
+      } else {
+        navigateTo('closing');
+      }
+    }
+
+    function renderLeaderboard() {
+      const peers = [
+        { name: 'Andi Tenri Olle', cls: 'X TKJ 1', score: 620 },
+        { name: 'Muh. Fadhil Ramadhan', cls: 'X TKR 2', score: 560 },
+        { name: 'Siti Aisyah Putri', cls: 'X MPLB', score: 510 },
+        { name: gameState.playerName || 'Kamu', cls: gameState.playerClass || 'Kelas X', score: gameState.totalScore, isPlayer: true }
+      ].sort((a, b) => b.score - a.score);
+
+      const list = document.getElementById('leaderboard-list');
+      list.innerHTML = peers.map((p, idx) => `
+        <div class="flex items-center justify-between p-3 rounded-2xl border ${p.isPlayer ? 'bg-amber-500/20 border-amber-400' : 'bg-slate-900/70 border-slate-700'}">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl ${idx === 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'} font-display font-bold flex items-center justify-center text-sm">
+              #${idx + 1}
+            </span>
+            <div>
+              <div class="font-bold text-sm text-white">${p.name} ${p.isPlayer ? '(Kamu)' : ''}</div>
+              <div class="text-[11px] text-slate-400">${p.cls}</div>
+            </div>
+          </div>
+          <div class="font-display font-bold text-amber-400 text-base">${p.score} pts</div>
+        </div>
+      `).join('');
+    }
+
+    // 9. CLOSING CERTIFICATE & SURVEY
+    function updateClosingSummary() {
+      updateGlobalHUD();
+      document.getElementById('cert-final-score').textContent = `${gameState.totalScore} Poin`;
+      let grade = 'Penjelajah Pemula';
+      if (gameState.totalScore >= 550) grade = 'Master Inovator Energi';
+      else if (gameState.totalScore >= 350) grade = 'Duta Energi Terbarukan';
+      else if (gameState.totalScore >= 150) grade = 'Penggerak Hemat Energi';
+      document.getElementById('cert-grade').textContent = grade;
+    }
+
+    function submitSurvey(responseText) {
+      playSound('success');
+      const box = document.getElementById('survey-result-box');
+      box.textContent = `Terima kasih ${gameState.playerName}! Responmu "${responseText}" telah tercatat.`;
+      box.classList.remove('hidden');
+      showToast('Respon refleksi pembelajaran berhasil disimpan!', 'success');
+    }
+
+    function resetFullGame() {
+      playSound('click');
+      gameState.totalScore = 0;
+      gameState.missionScore = 0;
+      gameState.savingScore = 0;
+      gameState.evalScore = 0;
+      gameState.currentRoundIndex = 0;
+      gameState.completedRounds.clear();
+      gameState.evalIndex = 0;
+      gameState.savingStates = [false, false, false, false];
+      updateGlobalHUD();
+      navigateTo('menu');
+      showToast('Progres permainan direset. Selamat bermain kembali!', 'info');
+    }
+  </script>
+</body>
+</html>
